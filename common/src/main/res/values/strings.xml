@@ -559,6 +559,7 @@
     <string name="torrent_card_details_reset">Reset</string>
     <string name="torrent_card_details_main_section">Main details</string>
     <string name="torrent_card_details_extra_section">Extra details</string>
+    <string name="torrent_card_details_compact_note">Compact cards show extra details on a single line. Any that don\'t fit are left out.</string>
     <string name="card_detail_category">Category</string>
     <string name="card_detail_tags">Tags</string>
     <string name="card_detail_remaining">Remaining size</string>

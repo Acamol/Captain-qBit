@@ -52,6 +52,14 @@ fun TorrentCardSettingsScreen(
         SectionHeader(stringResource(CommonR.string.torrent_card_details_main_section))
         mainDetails.forEach { DetailSwitch(it, details, viewModel) }
         SectionHeader(stringResource(CommonR.string.torrent_card_details_extra_section))
+        if (compact) {
+            Text(
+                stringResource(CommonR.string.torrent_card_details_compact_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            )
+        }
         extraDetails.forEach { DetailSwitch(it, details, viewModel) }
     }
 }
