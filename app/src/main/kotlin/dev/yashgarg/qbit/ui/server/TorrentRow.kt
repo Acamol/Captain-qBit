@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -71,16 +72,24 @@ fun TorrentRow(
     val downloading =
         torrent.state == Torrent.State.DOWNLOADING || torrent.state == Torrent.State.FORCED_DL
 
+    val containerColor =
+        if (selected) MaterialTheme.colorScheme.secondaryContainer
+        else if (downloading) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerLow
+    // The default chip is the secondary container, which tinted cards nearly match; tint it from
+    // the card's own content color instead so it stays visible.
+    val uncoloredChip =
+        if (selected || downloading) {
+            val content =
+                if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onPrimaryContainer
+            content.copy(alpha = 0.14f).compositeOver(containerColor) to content
+        } else null
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = if (compact) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge,
-        colors =
-            CardDefaults.cardColors(
-                containerColor =
-                    if (selected) MaterialTheme.colorScheme.secondaryContainer
-                    else if (downloading) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerLow,
-            ),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
@@ -150,7 +159,11 @@ fun TorrentRow(
                             )
                         }
                         if (hasCategory) {
-                            CategoryChip(torrent.category, categoryColors[torrent.category])
+                            CategoryChip(
+                                torrent.category,
+                                categoryColors[torrent.category],
+                                uncolored = uncoloredChip,
+                            )
                         }
                         tags.forEach { tag ->
                             MiniChip("#$tag".isolateLtr(), null, muted, false)

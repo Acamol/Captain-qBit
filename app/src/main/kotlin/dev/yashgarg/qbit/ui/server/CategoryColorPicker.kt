@@ -64,8 +64,15 @@ fun categoryChipColors(seed: Int?): Pair<Color, Color> {
 }
 
 @Composable
-fun CategoryChip(text: String, seed: Int?, modifier: Modifier = Modifier) {
-    val (container, content) = categoryChipColors(seed)
+fun CategoryChip(
+    text: String,
+    seed: Int?,
+    modifier: Modifier = Modifier,
+    // Colors for a category with no color of its own; defaults to the secondary container.
+    uncolored: Pair<Color, Color>? = null,
+) {
+    val (container, content) =
+        if (seed == null && uncolored != null) uncolored else categoryChipColors(seed)
     Surface(shape = RoundedCornerShape(50), color = container, modifier = modifier) {
         Text(
             text,
