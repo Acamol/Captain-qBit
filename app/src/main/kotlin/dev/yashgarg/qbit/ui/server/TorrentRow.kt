@@ -224,6 +224,8 @@ private fun rowVisuals(torrent: Torrent): RowVisuals {
     val green = colorResource(R.color.green)
     val red = colorResource(R.color.red)
     val yellow = colorResource(R.color.yellow)
+    val greenBar = colorResource(R.color.progress_green)
+    val yellowBar = colorResource(R.color.progress_yellow)
     val primary = MaterialTheme.colorScheme.primary
     val label = stringResource(torrent.state.labelRes())
 
@@ -234,7 +236,7 @@ private fun rowVisuals(torrent: Torrent): RowVisuals {
         Torrent.State.STOPPED_UP -> RowVisuals(label, grey, false, grey)
         Torrent.State.UPLOADING,
         Torrent.State.FORCED_UP,
-        Torrent.State.STALLED_UP -> RowVisuals(label, green, false, green)
+        Torrent.State.STALLED_UP -> RowVisuals(label, green, false, greenBar)
         Torrent.State.DOWNLOADING,
         Torrent.State.FORCED_DL ->
             RowVisuals(
@@ -265,7 +267,7 @@ private fun rowVisuals(torrent: Torrent): RowVisuals {
         Torrent.State.CHECKING_RESUME_DATA,
         Torrent.State.QUEUED_DL,
         Torrent.State.QUEUED_UP,
-        Torrent.State.UNKNOWN -> RowVisuals(label, yellow, false, yellow)
+        Torrent.State.UNKNOWN -> RowVisuals(label, yellow, false, yellowBar)
     }
 }
 

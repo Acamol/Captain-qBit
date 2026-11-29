@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Status colors (stalled/seeding/error) used for both text and progress fills. These are the
-         LIGHT-mode shades, darkened for readable text on a light surface; the brighter dark-mode
-         values live in values-night/colors.xml. -->
+    <!-- Status colors (stalled/seeding/error) used for text. These are the LIGHT-mode shades,
+         darkened for readable text on a light surface; the brighter dark-mode values live in
+         values-night/colors.xml. -->
     <color name="yellow">#8D6E00</color>
-    <color name="green">#2E7D32</color>
+    <color name="green">#147A46</color>
     <color name="red">#C62828</color>
     <color name="grey">#5F6368</color>
+    <!-- Progress fills don't need text contrast, so light mode uses lighter, fresher shades. -->
+    <color name="progress_green">#2BAE66</color>
+    <color name="progress_yellow">#E0A800</color>
 
     <color name="md_theme_dark_seed">#45CFEE</color>
 

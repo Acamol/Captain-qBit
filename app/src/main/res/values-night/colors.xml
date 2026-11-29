@@ -5,6 +5,8 @@
     <color name="green">#88FFA6</color>
     <color name="red">#FF6464</color>
     <color name="grey">#A1A1A1</color>
+    <color name="progress_green">#88FFA6</color>
+    <color name="progress_yellow">#FFD979</color>
 
     <!-- Dark values for the theme color roles (light equivalents live in values/colors.xml). -->
     <color name="theme_primary">#5CD4EF</color>

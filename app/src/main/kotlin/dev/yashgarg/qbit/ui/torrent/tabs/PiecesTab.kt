@@ -81,12 +81,12 @@ fun PiecesTab(state: TorrentDetailsState, modifier: Modifier = Modifier) {
     val done = remember(pieces) { pieces.count { it == PieceState.DONE } }
     var selectedBlock by rememberSaveable { mutableStateOf<Int?>(null) }
     var showPiecePicker by rememberSaveable { mutableStateOf(false) }
-    val green = colorResource(R.color.green)
+    val green = colorResource(R.color.progress_green)
     val colors =
         mapOf(
             BlockState.DONE to green,
             BlockState.PARTIAL to green.copy(alpha = 0.45f),
-            BlockState.DOWNLOADING to colorResource(R.color.yellow),
+            BlockState.DOWNLOADING to colorResource(R.color.progress_yellow),
             BlockState.MISSING to MaterialTheme.colorScheme.outlineVariant,
         )
 
