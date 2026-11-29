@@ -18,6 +18,7 @@ import json
 import math
 import os
 import socket
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -33,6 +34,12 @@ API_KEY = os.environ.get("MOCK_API_KEY") or None
 # Set MOCK_VERBOSE to log every request and how it authenticated. Off by default so
 # screenshot runs stay quiet. Only whether the key matched is logged, never the key.
 VERBOSE = bool(os.environ.get("MOCK_VERBOSE"))
+
+# Set MOCK_DELTA to answer /sync/maindata like a real server: a full snapshot for rid=0 (or an
+# rid it no longer remembers), then only what changed since the client's rid. A slice of the
+# torrents also changes every poll so the client's patch-merge path does real work. Off by
+# default: every poll is then a full snapshot.
+DELTA = bool(os.environ.get("MOCK_DELTA"))
 
 BASE_TS = 1719800000  # fixed "now-ish" epoch so timestamps are stable
 INF_ETA = 8640000     # qBittorrent's "infinite" ETA sentinel
@@ -51,7 +58,7 @@ CATEGORIES = {
     "datasets": "/downloads/datasets",
     "wave-demo": "/downloads/wave-demo",
 }
-TAGS = ["iso", "hd", "favorite", "new", "verified", "wave-demo"]
+TAGS = ["iso", "hd", "favorite", "new", "verified", "wave-demo", "stress"]
 
 GiB = 1024 ** 3
 MiB = 1024 ** 2
@@ -192,6 +199,21 @@ for _name, _size, _speed in [
                 eta=int((_size - int(_size * 0.42)) / _speed) if _speed else INF_ETA)
     )
 
+# Set MOCK_EXTRA_TORRENTS=N to append N generated torrents, for memory/stress testing
+# with a large list. They cycle through the existing categories and a mix of states.
+_EXTRA = int(os.environ.get("MOCK_EXTRA_TORRENTS", "0"))
+_EXTRA_CATS = [""] + list(CATEGORIES)
+for _i in range(_EXTRA):
+    _done = _i % 3 != 0
+    _TORRENTS.append(
+        torrent(f"Stress test torrent {_i + 1:05d}", _EXTRA_CATS[_i % len(_EXTRA_CATS)],
+                ["stress"], "uploading" if _done else "downloading",
+                (1 + _i % 50) * 100 * MiB, 1.0 if _done else (_i % 97) / 100,
+                ratio=(_i % 30) / 10, dlspeed=0 if _done else 256 * 1024,
+                upspeed=(_i % 5) * 32 * 1024, num_seeds=_i % 40, tracker=TR_ARCHIVE,
+                added_days=_i % 365)
+    )
+
 for _t in _TORRENTS:
     missing = REQUIRED_TORRENT_KEYS - set(_t.keys())
     assert not missing, f"{_t['name']} missing keys: {missing}"
@@ -279,7 +301,67 @@ MAINDATA = {
 _poll = 0
 
 
-def maindata_response():
+def _advance_torrents():
+    """Nudge a rotating ~2% slice of the torrents, like live transfer stats."""
+    values = list(TORRENTS.values())
+    if not values:
+        return
+    step = max(1, len(values) // 50)
+    for t in values[(_poll * step) % len(values):][:step]:
+        t["upspeed"] = (t["upspeed"] + 16 * 1024) % (512 * 1024)
+        t["num_seeds"] = (t["num_seeds"] + 1) % 40
+        if t["state"] == "downloading" and t["amount_left"] > 0:
+            chunk = min(t["amount_left"], 8 * MiB)
+            t["amount_left"] -= chunk
+            t["completed"] += chunk
+            t["downloaded"] = float(t["completed"])
+            t["progress"] = round(t["completed"] / t["size"], 4) if t["size"] else 1.0
+
+
+_SYNC_LOCK = threading.Lock()
+_SNAPSHOTS = {}  # rid -> snapshot, only the last few are kept (DELTA mode)
+
+
+def _snapshot(resp):
+    return {
+        "torrents": {h: dict(t) for h, t in resp["torrents"].items()},
+        "categories": {k: dict(v) for k, v in resp["categories"].items()},
+        "tags": list(resp["tags"]),
+        "server_state": dict(resp["server_state"]),
+    }
+
+
+def _diff(old, new):
+    out = {}
+    for key, removed_key in (("torrents", "torrents_removed"),
+                             ("categories", "categories_removed")):
+        changed = {}
+        for k, v in new[key].items():
+            prev = old[key].get(k)
+            if prev is None:
+                changed[k] = v
+            else:
+                fields = {f: x for f, x in v.items() if prev.get(f) != x}
+                if fields:
+                    changed[k] = fields
+        if changed:
+            out[key] = changed
+        removed = [k for k in old[key] if k not in new[key]]
+        if removed:
+            out[removed_key] = removed
+    added_tags = [t for t in new["tags"] if t not in old["tags"]]
+    if added_tags:
+        out["tags"] = added_tags
+    removed_tags = [t for t in old["tags"] if t not in new["tags"]]
+    if removed_tags:
+        out["tags_removed"] = removed_tags
+    ss = {k: v for k, v in new["server_state"].items() if old["server_state"].get(k) != v}
+    if ss:
+        out["server_state"] = ss
+    return out
+
+
+def maindata_response(client_rid=0):
     """Fresh snapshot each poll: an incrementing rid + gently oscillating global
     speeds, like a real server. Without this the payload is byte-identical every
     poll and the app's StateFlow de-dupes it, so a pull-to-refresh never resets
@@ -295,7 +377,17 @@ def maindata_response():
     resp = dict(MAINDATA)
     resp["rid"] = _poll
     resp["server_state"] = ss
-    return resp
+    if not DELTA:
+        return resp
+    _advance_torrents()
+    snap = _snapshot(resp)
+    _SNAPSHOTS[_poll] = snap
+    for old_rid in [r for r in _SNAPSHOTS if r < _poll - 10]:
+        del _SNAPSHOTS[old_rid]
+    base = _SNAPSHOTS.get(client_rid) if client_rid else None
+    if base is None:
+        return resp
+    return {"rid": _poll, **_diff(base, snap)}
 
 
 TRANSFER_INFO = {
@@ -1181,7 +1273,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         qs = self._qs()
         if path == "/api/v2/sync/maindata":
-            self._send(json.dumps(maindata_response()))
+            try:
+                client_rid = int(qs.get("rid", ["0"])[0])
+            except ValueError:
+                client_rid = 0
+            with _SYNC_LOCK:
+                body = json.dumps(maindata_response(client_rid))
+            self._send(body)
         elif path == "/api/v2/transfer/info":
             self._send(json.dumps(TRANSFER_INFO))
         elif path == "/api/v2/transfer/speedLimitsMode":

@@ -70,6 +70,13 @@ v5.2.0 / WebAPI 2.14.1. Useful for exercising the app's API key field.
 MOCK_API_KEY=qbt_testkey000000000000000000 python3 tools/mock-server/mock_qbit.py
 ```
 
+Set `MOCK_EXTRA_TORRENTS` to append that many generated torrents (tagged `stress`),
+for testing memory and scrolling with a large list:
+
+```bash
+MOCK_EXTRA_TORRENTS=5000 python3 tools/mock-server/mock_qbit.py
+```
+
 It prints this machine's LAN IP on startup.
 
 ## Connect the app
