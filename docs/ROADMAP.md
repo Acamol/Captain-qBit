@@ -12,11 +12,6 @@
 - [ ] Accept `ACTION_SEND` text so magnet links and torrent URLs shared from any app open the
   add-torrent flow.
 
-### All-servers dashboard
-
-- [ ] Show combined transfer speeds and torrent counts across every saved server, with a way to jump
-  into each server.
-
 ## Maintainability
 
 ### Review replacing Bonsai
