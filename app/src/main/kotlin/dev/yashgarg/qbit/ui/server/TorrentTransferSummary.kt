@@ -1,5 +1,8 @@
 package dev.yashgarg.qbit.ui.server
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +42,12 @@ internal fun TorrentTransferSummary(
 ) {
     val downloading =
         torrent.state == Torrent.State.DOWNLOADING || torrent.state == Torrent.State.FORCED_DL
+    val animatedProgress =
+        animateFloatAsState(
+            targetValue = torrent.progress,
+            animationSpec = tween(durationMillis = 600, easing = LinearEasing),
+            label = "torrentProgress",
+        )
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column {
         Row(
@@ -88,7 +97,7 @@ internal fun TorrentTransferSummary(
         }
         if (downloading) {
             LinearWavyProgressIndicator(
-                progress = { torrent.progress },
+                progress = { animatedProgress.value },
                 modifier = Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 12.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
@@ -98,7 +107,7 @@ internal fun TorrentTransferSummary(
             )
         } else {
             LinearProgressIndicator(
-                progress = { torrent.progress },
+                progress = { animatedProgress.value },
                 modifier =
                     Modifier.fillMaxWidth()
                         .padding(vertical = if (compact) 6.dp else 12.dp)
