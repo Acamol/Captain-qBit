@@ -1,13 +1,37 @@
 package dev.yashgarg.qbit.ui.server
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Balance
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.models.TorrentCardDetail
@@ -60,9 +84,11 @@ internal fun Long.roundedToTwoUnits(): Long =
         else -> this
     }
 
+private data class ExtraCell(val label: String, val icon: ImageVector, val value: String)
+
 /**
- * The chosen extra details as "label: value" items under the card's speeds. An item never breaks
- * across lines; in compact mode they're cut to one line.
+ * The chosen extra details under the card's speeds: a grid of small labelled stats, three to a row.
+ * In compact mode they're a single line of icon + value, dropping whatever doesn't fit.
  */
 @Composable
 internal fun TorrentCardExtras(
@@ -70,28 +96,135 @@ internal fun TorrentCardExtras(
     details: Set<TorrentCardDetail>,
     compact: Boolean,
 ) {
-    val extras = cardExtras(torrent, details)
-    if (extras.isEmpty()) return
-    val texts = extras.map { extraText(torrent, it).replace(' ', '\u00A0') }
-    Text(
-        texts.joinToString("\u00A0· "),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = if (compact) 1 else Int.MAX_VALUE,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(top = if (compact) 4.dp else 8.dp),
-    )
+    val cells = cardExtras(torrent, details).flatMap { extraCells(torrent, it) }
+    if (cells.isEmpty()) return
+    if (compact) {
+        CompactExtras(cells, Modifier.fillMaxWidth().padding(top = 6.dp))
+        return
+    }
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        cells.chunked(EXTRAS_PER_ROW).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { ExtraStat(it, Modifier.weight(1f)) }
+                repeat(EXTRAS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+private const val EXTRAS_PER_ROW = 3
+
+@Composable
+private fun ExtraStat(cell: ExtraCell, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                cell.icon,
+                contentDescription = null,
+                tint = muted,
+                modifier = Modifier.size(12.dp),
+            )
+            Text(
+                cell.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text(
+            cell.value,
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** Icon + value items in one line; items that don't fit whole are left out. */
+@Composable
+private fun CompactExtras(cells: List<ExtraCell>, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Layout(
+        modifier = modifier,
+        content = {
+            cells.forEach { cell ->
+                Row(
+                    Modifier.semantics(mergeDescendants = true) {},
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        cell.icon,
+                        contentDescription = cell.label,
+                        tint = muted,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        cell.value,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = muted,
+                        maxLines = 1,
+                    )
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        val gap = 12.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity)
+        val placeables = measurables.map { it.measure(loose) }
+        val shown = mutableListOf<Placeable>()
+        var used = 0
+        for (placeable in placeables) {
+            val needed = if (shown.isEmpty()) placeable.width else used + gap + placeable.width
+            if (needed > constraints.maxWidth) break
+            shown += placeable
+            used = needed
+        }
+        val height = shown.maxOfOrNull { it.height } ?: 0
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            shown.forEach {
+                it.placeRelative(x, (height - it.height) / 2)
+                x += it.width + gap
+            }
+        }
+    }
 }
 
 @Composable
-private fun extraText(torrent: Torrent, detail: TorrentCardDetail): String {
+private fun extraCells(torrent: Torrent, detail: TorrentCardDetail): List<ExtraCell> {
     if (detail == TorrentCardDetail.PEERS) {
-        return stringResource(
-            CommonR.string.torrent_card_peers_value,
-            torrent.connectedSeeds,
-            torrent.seedsInSwarm,
-            torrent.connectedLeechers,
-            torrent.leechersInSwarm,
+        return listOf(
+            ExtraCell(
+                stringResource(CommonR.string.seeds),
+                Icons.Filled.Grass,
+                stringResource(
+                    CommonR.string.torrent_card_connected_value,
+                    torrent.connectedSeeds,
+                    torrent.seedsInSwarm,
+                ),
+            ),
+            ExtraCell(
+                stringResource(CommonR.string.peers),
+                Icons.Filled.People,
+                stringResource(
+                    CommonR.string.torrent_card_connected_value,
+                    torrent.connectedLeechers,
+                    torrent.leechersInSwarm,
+                ),
+            ),
         )
     }
     val value =
@@ -99,8 +232,9 @@ private fun extraText(torrent: Torrent, detail: TorrentCardDetail): String {
             TorrentCardDetail.RATIO ->
                 if (torrent.ratio >= MAX_RATIO) "∞"
                 else String.format(Locale.ROOT, "%.2f", torrent.ratio).isolateLtr()
-            TorrentCardDetail.UPLOADED -> torrent.uploaded.toHumanReadable()
-            TorrentCardDetail.DOWNLOADED -> torrent.downloaded.toLong().toHumanReadable()
+            TorrentCardDetail.UPLOADED -> torrent.uploaded.toHumanReadable().isolateLtr()
+            TorrentCardDetail.DOWNLOADED ->
+                torrent.downloaded.toLong().toHumanReadable().isolateLtr()
             TorrentCardDetail.SEEDING_TIME -> torrent.seedingTime.roundedToTwoUnits().toTime()
             TorrentCardDetail.ADDED_ON -> shortDate(torrent.addedOn)
             TorrentCardDetail.COMPLETED_ON -> shortDate(torrent.completedOn)
@@ -111,12 +245,21 @@ private fun extraText(torrent: Torrent, detail: TorrentCardDetail): String {
                 String.format(Locale.ROOT, "%.2f", torrent.availability).isolateLtr()
             else -> ""
         }
-    return stringResource(
-        CommonR.string.torrent_card_detail_value,
-        stringResource(detail.labelRes()),
-        value,
-    )
+    return listOf(ExtraCell(stringResource(detail.labelRes()), detail.icon(), value))
 }
+
+private fun TorrentCardDetail.icon(): ImageVector =
+    when (this) {
+        TorrentCardDetail.RATIO -> Icons.Filled.Balance
+        TorrentCardDetail.UPLOADED -> Icons.Filled.Upload
+        TorrentCardDetail.DOWNLOADED -> Icons.Filled.Download
+        TorrentCardDetail.SEEDING_TIME -> Icons.Filled.Timer
+        TorrentCardDetail.ADDED_ON -> Icons.Filled.Event
+        TorrentCardDetail.COMPLETED_ON -> Icons.Filled.EventAvailable
+        TorrentCardDetail.TRACKER -> Icons.Filled.Dns
+        TorrentCardDetail.AVAILABILITY -> Icons.Filled.PieChart
+        else -> Icons.Filled.People
+    }
 
 @Composable
 private fun shortDate(epochSeconds: Long): String {

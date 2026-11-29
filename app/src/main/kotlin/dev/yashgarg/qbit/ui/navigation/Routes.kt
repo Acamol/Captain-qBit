@@ -15,6 +15,7 @@ object Routes {
     const val PRIVACY_SETTINGS = "privacySettings"
     const val NOTIFICATION_SETTINGS = "notificationSettings"
     const val APPEARANCE_SETTINGS = "appearanceSettings"
+    const val TORRENT_CARD_SETTINGS = "torrentCardSettings"
     const val SYNC_SETTINGS = "syncSettings"
     const val BACKUP_SETTINGS = "backupSettings"
 

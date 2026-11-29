@@ -3,9 +3,7 @@ package dev.yashgarg.qbit.ui.settings
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,9 +21,9 @@ import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.notifications.AppNotificationManager
 import dev.yashgarg.qbit.ui.compose.AlertDialog
-import dev.yashgarg.qbit.ui.compose.CheckboxRow
 import dev.yashgarg.qbit.ui.compose.SelectableRow
 import dev.yashgarg.qbit.ui.navigation.AppNavigator
+import dev.yashgarg.qbit.ui.navigation.NavCommand
 import dev.yashgarg.qbit.ui.server.labelRes
 import dev.yashgarg.qbit.utils.LocalizedContext
 
@@ -73,7 +71,6 @@ fun AppearanceSettingsScreen(
     val torrentCardDetails by viewModel.torrentCardDetails.collectAsStateWithLifecycle()
 
     var showThemeDialog by remember { mutableStateOf(false) }
-    var showCardDetailsDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     // Seeded from the live locale rather than the preference: on API 33+ the two can diverge
     // if the language was changed from the system's per-app language screen.
@@ -103,7 +100,7 @@ fun AppearanceSettingsScreen(
                     .filter { it in torrentCardDetails }
                     .joinToString(", ") { cardDetailLabels.getValue(it) }
                     .ifEmpty { stringResource(CommonR.string.torrent_card_details_none) },
-            onClick = { showCardDetailsDialog = true },
+            onClick = { appNavigator.navigate(NavCommand.OpenTorrentCardSettings) },
         )
         ClickableRow(
             title = stringResource(CommonR.string.theme_label),
@@ -124,34 +121,6 @@ fun AppearanceSettingsScreen(
                 viewModel.setDynamicColors(it)
             }
         }
-    }
-
-    if (showCardDetailsDialog) {
-        AlertDialog(
-            onDismissRequest = { showCardDetailsDialog = false },
-            title = { Text(stringResource(CommonR.string.torrent_card_details_label)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    TorrentCardDetail.entries.forEach { detail ->
-                        CheckboxRow(
-                            label = stringResource(detail.labelRes()),
-                            checked = detail in torrentCardDetails,
-                            onCheckedChange = { viewModel.setTorrentCardDetail(detail, it) },
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showCardDetailsDialog = false }) {
-                    Text(stringResource(CommonR.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::resetTorrentCardDetails) {
-                    Text(stringResource(CommonR.string.torrent_card_details_reset))
-                }
-            },
-        )
     }
 
     if (showThemeDialog) {

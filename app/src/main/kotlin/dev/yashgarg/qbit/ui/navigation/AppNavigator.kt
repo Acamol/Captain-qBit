@@ -64,6 +64,9 @@ sealed interface NavCommand {
 
     data object OpenAppearanceSettings : NavCommand
 
+    /** Which details torrent cards show; opened from the appearance settings. */
+    data object OpenTorrentCardSettings : NavCommand
+
     data object OpenSyncSettings : NavCommand
 
     data object OpenBackupSettings : NavCommand

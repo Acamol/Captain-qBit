@@ -63,6 +63,7 @@ import dev.yashgarg.qbit.ui.settings.SettingsScreen
 import dev.yashgarg.qbit.ui.settings.SettingsViewModel
 import dev.yashgarg.qbit.ui.settings.SpeedLimitsScreen
 import dev.yashgarg.qbit.ui.settings.SyncSettingsScreen
+import dev.yashgarg.qbit.ui.settings.TorrentCardSettingsScreen
 import dev.yashgarg.qbit.ui.torrent.TorrentDetailsScreen
 import dev.yashgarg.qbit.ui.version.VersionScreen
 
@@ -189,6 +190,12 @@ fun QbitNavHost(
             }
             composable(Routes.APPEARANCE_SETTINGS) { entry ->
                 AppearanceSettingsScreen(
+                    appNavigator = appNavigator,
+                    viewModel = settingsViewModel(navController, entry),
+                )
+            }
+            composable(Routes.TORRENT_CARD_SETTINGS) { entry ->
+                TorrentCardSettingsScreen(
                     appNavigator = appNavigator,
                     viewModel = settingsViewModel(navController, entry),
                 )
@@ -354,6 +361,7 @@ private fun NavController.execute(command: NavCommand) {
         NavCommand.OpenPrivacySettings -> navigate(Routes.PRIVACY_SETTINGS)
         NavCommand.OpenNotificationSettings -> navigate(Routes.NOTIFICATION_SETTINGS)
         NavCommand.OpenAppearanceSettings -> navigate(Routes.APPEARANCE_SETTINGS)
+        NavCommand.OpenTorrentCardSettings -> navigate(Routes.TORRENT_CARD_SETTINGS)
         NavCommand.OpenSyncSettings -> navigate(Routes.SYNC_SETTINGS)
         NavCommand.OpenBackupSettings -> navigate(Routes.BACKUP_SETTINGS)
         NavCommand.OpenSearch -> navigate(Routes.SEARCH)

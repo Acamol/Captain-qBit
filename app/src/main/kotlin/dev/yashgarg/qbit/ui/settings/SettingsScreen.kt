@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -479,6 +480,9 @@ internal fun SettingsSubScreen(
     title: String,
     appNavigator: AppNavigator,
     snackbarHostState: SnackbarHostState? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    // Pinned above the scrolling list.
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Scaffold(
@@ -495,13 +499,16 @@ internal fun SettingsSubScreen(
                         )
                     }
                 },
+                actions = actions,
             )
         },
     ) { padding ->
-        Column(
-            modifier =
-                Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
-            content = content,
-        )
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            header?.invoke()
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                content = content,
+            )
+        }
     }
 }
