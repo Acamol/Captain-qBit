@@ -13,6 +13,7 @@ import dev.yashgarg.qbit.data.manager.AppLockSettings
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.data.models.ConnectionType
 import dev.yashgarg.qbit.data.models.ServerConfig
+import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.ui.server.SpeedLimitChanges
 import dev.yashgarg.qbit.ui.server.SpeedLimits
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -122,6 +123,22 @@ class SettingsViewModelTest {
         prefsStore.updateData { it.copy(showServerOverview = true) }
         assertEquals(true, appearance.showServerOverview.value)
         assertEquals(true, otherConsumer.showServerOverview.value)
+    }
+
+    @Test
+    fun `card details toggle one at a time and keep names this version doesn't know`() = runTest {
+        prefs.value = prefs.value.copy(torrentCardDetails = setOf("CATEGORY", "FUTURE_DETAIL"))
+        val appearance = viewModel()
+
+        appearance.setTorrentCardDetail(TorrentCardDetail.RATIO, true)
+        appearance.setTorrentCardDetail(TorrentCardDetail.CATEGORY, false)
+
+        assertEquals(setOf("FUTURE_DETAIL", "RATIO"), prefs.value.torrentCardDetails)
+        assertEquals(setOf(TorrentCardDetail.RATIO), appearance.torrentCardDetails.value)
+
+        appearance.resetTorrentCardDetails()
+
+        assertEquals(TorrentCardDetail.DEFAULT_NAMES, prefs.value.torrentCardDetails)
     }
 
     @Test

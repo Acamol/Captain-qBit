@@ -38,6 +38,7 @@ internal fun TorrentTransferSummary(
     torrent: Torrent,
     progressColor: Color = MaterialTheme.colorScheme.primary,
     showEta: Boolean = true,
+    showRemaining: Boolean = true,
     compact: Boolean = false,
 ) {
     val downloading =
@@ -81,7 +82,7 @@ internal fun TorrentTransferSummary(
                         if (compact) MaterialTheme.typography.labelMedium
                         else MaterialTheme.typography.labelLarge,
                 )
-                if (torrent.amountLeft > 0) {
+                if (showRemaining && torrent.amountLeft > 0) {
                     Text(
                         stringResource(
                             CommonR.string.torrent_remaining_size,

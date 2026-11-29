@@ -20,6 +20,7 @@ class PrefGroupTest {
             AppPreferences(
                 compactTorrentList = false,
                 showServerOverview = false,
+                torrentCardDetails = setOf("RATIO"),
                 addTorrentCategory = "linux",
             )
         val appearance = comfortable.extractGroups(setOf(PrefGroup.APPEARANCE))
@@ -30,6 +31,7 @@ class PrefGroupTest {
         val restored = AppPreferences().overlayGroup(PrefGroup.APPEARANCE, appearance)
         assertFalse(restored.compactTorrentList)
         assertFalse(restored.showServerOverview)
+        assertEquals(setOf("RATIO"), restored.torrentCardDetails)
         assertTrue(comfortable.extractGroups(setOf(PrefGroup.FILTERS)).compactTorrentList)
         assertTrue(comfortable.extractGroups(setOf(PrefGroup.FILTERS)).showServerOverview)
         assertFalse(

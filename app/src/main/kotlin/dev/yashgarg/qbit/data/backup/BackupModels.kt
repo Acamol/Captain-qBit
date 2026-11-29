@@ -101,6 +101,7 @@ fun AppPreferences.overlayGroup(group: PrefGroup, src: AppPreferences): AppPrefe
                 dynamicColors = src.dynamicColors,
                 compactTorrentList = src.compactTorrentList,
                 showServerOverview = src.showServerOverview,
+                torrentCardDetails = src.torrentCardDetails,
                 languageTag = src.languageTag,
             )
         PrefGroup.NOTIFICATIONS ->

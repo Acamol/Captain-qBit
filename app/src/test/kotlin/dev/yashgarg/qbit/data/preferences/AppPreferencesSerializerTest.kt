@@ -47,6 +47,7 @@ class AppPreferencesSerializerTest {
         assertEquals(5_000L, prefs.syncIntervalMs)
         assertEquals(true, prefs.compactTorrentList)
         assertEquals(true, prefs.showServerOverview)
+        assertEquals(setOf("CATEGORY", "TAGS", "REMAINING", "ETA"), prefs.torrentCardDetails)
     }
 
     /** The configurable poll intervals round-trip like any other preference. */
@@ -76,6 +77,7 @@ class AppPreferencesSerializerTest {
                 themeMode = 2,
                 compactTorrentList = false,
                 showServerOverview = false,
+                torrentCardDetails = setOf("RATIO", "TRACKER"),
             )
 
         val out = ByteArrayOutputStream()

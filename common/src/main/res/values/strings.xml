@@ -554,6 +554,26 @@
     <string name="compact_torrent_list_subtitle">Smaller rows with the same key transfer details</string>
     <string name="show_server_overview_label">Show server overview</string>
     <string name="show_server_overview_subtitle">Show transfer speeds and free space above the torrent list</string>
+    <string name="torrent_card_details_label">Torrent card details</string>
+    <string name="torrent_card_details_none">Name, progress and speeds only</string>
+    <string name="torrent_card_details_reset">Reset</string>
+    <string name="card_detail_category">Category</string>
+    <string name="card_detail_tags">Tags</string>
+    <string name="card_detail_remaining">Remaining size</string>
+    <string name="card_detail_eta">ETA</string>
+    <string name="card_detail_peers">Seeds and peers</string>
+    <string name="card_detail_ratio">Ratio</string>
+    <string name="card_detail_uploaded">Uploaded</string>
+    <string name="card_detail_downloaded">Downloaded</string>
+    <string name="card_detail_seeding_time">Seeding time</string>
+    <string name="card_detail_added_on">Added</string>
+    <string name="card_detail_completed_on">Completed</string>
+    <string name="card_detail_tracker">Tracker</string>
+    <string name="card_detail_availability">Availability</string>
+    <!-- One detail on a torrent card, e.g. "Ratio: 1.25". %1$s is the detail's name. -->
+    <string name="torrent_card_detail_value">%1$s: %2$s</string>
+    <!-- Connected seeds (seeds in the swarm) and connected peers (peers in the swarm). -->
+    <string name="torrent_card_peers_value">Seeds: %1$d (%2$d) · Peers: %3$d (%4$d)</string>
     <string name="connection_section_title">Connection</string>
     <string name="authentication_section_title">Authentication</string>
     <string name="torrent_source_section_title">Torrent source</string>

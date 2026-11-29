@@ -17,6 +17,7 @@ import dev.yashgarg.qbit.data.manager.AppLockManager
 import dev.yashgarg.qbit.data.manager.AppLockSettings
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.data.models.EventAlertMode
+import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.data.models.activeServer
 import dev.yashgarg.qbit.ui.server.SpeedLimitChanges
 import dev.yashgarg.qbit.ui.server.SpeedLimits
@@ -375,6 +376,15 @@ constructor(
             .map { it.showServerOverview }
             .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferences().showServerOverview)
 
+    val torrentCardDetails: StateFlow<Set<TorrentCardDetail>> =
+        prefsStore.data
+            .map { TorrentCardDetail.fromNames(it.torrentCardDetails) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                TorrentCardDetail.fromNames(TorrentCardDetail.DEFAULT_NAMES),
+            )
+
     val themeMode: StateFlow<Int> =
         prefsStore.data.map { it.themeMode }.stateIn(viewModelScope, SharingStarted.Eagerly, 2)
 
@@ -438,6 +448,24 @@ constructor(
 
     fun setShowServerOverview(enabled: Boolean) {
         viewModelScope.launch { prefsStore.updateData { it.copy(showServerOverview = enabled) } }
+    }
+
+    fun setTorrentCardDetail(detail: TorrentCardDetail, shown: Boolean) {
+        viewModelScope.launch {
+            prefsStore.updateData {
+                it.copy(
+                    torrentCardDetails =
+                        if (shown) it.torrentCardDetails + detail.name
+                        else it.torrentCardDetails - detail.name,
+                )
+            }
+        }
+    }
+
+    fun resetTorrentCardDetails() {
+        viewModelScope.launch {
+            prefsStore.updateData { it.copy(torrentCardDetails = TorrentCardDetail.DEFAULT_NAMES) }
+        }
     }
 
     fun setThemeMode(mode: Int) {

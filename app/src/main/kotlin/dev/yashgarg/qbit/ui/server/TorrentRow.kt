@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
+import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.utils.isolateLtr
 import qbittorrent.models.Torrent
 
@@ -63,6 +64,7 @@ fun TorrentRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    details: Set<TorrentCardDetail> = TorrentCardDetail.fromNames(TorrentCardDetail.DEFAULT_NAMES),
 ) {
     val visuals = rowVisuals(torrent)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -129,8 +131,10 @@ fun TorrentRow(
                     )
                 }
 
-                val hasCategory = torrent.category.isNotBlank()
-                if (compact || hasCategory || torrent.tags.isNotEmpty()) {
+                val hasCategory =
+                    TorrentCardDetail.CATEGORY in details && torrent.category.isNotBlank()
+                val tags = if (TorrentCardDetail.TAGS in details) torrent.tags else emptyList()
+                if (compact || hasCategory || tags.isNotEmpty()) {
                     FlowRow(
                         modifier =
                             Modifier.fillMaxWidth().padding(top = if (compact) 4.dp else 10.dp),
@@ -148,7 +152,7 @@ fun TorrentRow(
                         if (hasCategory) {
                             CategoryChip(torrent.category, categoryColors[torrent.category])
                         }
-                        torrent.tags.forEach { tag ->
+                        tags.forEach { tag ->
                             MiniChip("#$tag".isolateLtr(), null, muted, false)
                         }
                     }
@@ -157,9 +161,11 @@ fun TorrentRow(
                 TorrentTransferSummary(
                     torrent = torrent,
                     progressColor = visuals.progressColor,
-                    showEta = visuals.showEta,
+                    showEta = visuals.showEta && TorrentCardDetail.ETA in details,
+                    showRemaining = TorrentCardDetail.REMAINING in details,
                     compact = compact,
                 )
+                TorrentCardExtras(torrent, details, compact)
             }
 
             if (selectionActive && selected) {
@@ -260,6 +266,7 @@ private fun rowVisuals(torrent: Torrent): RowVisuals {
 fun SwipeableTorrentRow(
     torrent: Torrent,
     compact: Boolean = false,
+    details: Set<TorrentCardDetail> = TorrentCardDetail.fromNames(TorrentCardDetail.DEFAULT_NAMES),
     categoryColors: Map<String, Int>,
     selected: Boolean,
     selectionActive: Boolean,
@@ -309,6 +316,7 @@ fun SwipeableTorrentRow(
                     TorrentRow(
                         torrent = torrent,
                         compact = compact,
+                        details = details,
                         categoryColors = categoryColors,
                         selected = selected,
                         selectionActive = selectionActive,

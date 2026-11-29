@@ -26,6 +26,7 @@ import dev.yashgarg.qbit.data.models.OwnAdds
 import dev.yashgarg.qbit.data.models.OwnAdds.registered
 import dev.yashgarg.qbit.data.models.ServerConfig
 import dev.yashgarg.qbit.data.models.ServerViewPrefs
+import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.data.models.activeServer
 import dev.yashgarg.qbit.ui.common.StatusViewModel
 import dev.yashgarg.qbit.utils.TorrentDownloader
@@ -97,6 +98,15 @@ constructor(
         prefsStore.data
             .map { it.showServerOverview }
             .stateIn(viewModelScope, SharingStarted.Eagerly, AppPreferences().showServerOverview)
+
+    val torrentCardDetails: StateFlow<Set<TorrentCardDetail>> =
+        prefsStore.data
+            .map { TorrentCardDetail.fromNames(it.torrentCardDetails) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                TorrentCardDetail.fromNames(TorrentCardDetail.DEFAULT_NAMES),
+            )
 
     fun setCompactTorrentList(enabled: Boolean) {
         viewModelScope.launch { prefsStore.updateData { it.copy(compactTorrentList = enabled) } }

@@ -109,6 +109,7 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
+import dev.yashgarg.qbit.data.models.TorrentCardDetail
 import dev.yashgarg.qbit.ui.compose.ActionSheet
 import dev.yashgarg.qbit.ui.compose.ActionSheetItem
 import dev.yashgarg.qbit.ui.compose.AlertDialog
@@ -157,6 +158,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     val categoryColors by viewModel.categoryColors.collectAsStateWithLifecycle()
     val compactTorrentList by viewModel.compactTorrentList.collectAsStateWithLifecycle()
     val showServerOverview by viewModel.showServerOverview.collectAsStateWithLifecycle()
+    val torrentCardDetails by viewModel.torrentCardDetails.collectAsStateWithLifecycle()
     // The server actually connected to, so "Review certificate" probes the one showing the error.
     val activeServerId by viewModel.activeServerId.collectAsStateWithLifecycle()
     val servers by viewModel.servers.collectAsStateWithLifecycle()
@@ -736,6 +738,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                             torrentRows(
                                 torrents = torrents.orEmpty(),
                                 compact = compactTorrentList,
+                                details = torrentCardDetails,
                                 categoryColors = categoryColors,
                                 selected = selected,
                                 openHash = openHash,
@@ -970,6 +973,7 @@ internal fun TooltipIconButton(
 private fun LazyListScope.torrentRows(
     torrents: List<qbittorrent.models.Torrent>,
     compact: Boolean,
+    details: Set<TorrentCardDetail>,
     categoryColors: Map<String, Int>,
     selected: SnapshotStateList<String>,
     openHash: String?,
@@ -983,6 +987,7 @@ private fun LazyListScope.torrentRows(
             SwipeableTorrentRow(
                 torrent = torrent,
                 compact = compact,
+                details = details,
                 categoryColors = categoryColors,
                 selected = selected.contains(torrent.hash),
                 selectionActive = selected.isNotEmpty(),
