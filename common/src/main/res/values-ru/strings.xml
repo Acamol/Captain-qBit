@@ -323,7 +323,6 @@
     <string name="add_matched_torrents_as_label">Добавлять подходящие торренты как</string>
     <string name="use_global_default_label">Использовать общее значение по умолчанию</string>
     <string name="started_label">Запущенными</string>
-    <string name="category_pick_or_type_label">Категория (выберите или введите новую)</string>
     <string name="content_layout_label">Состав содержимого</string>
     <string name="affected_feeds_count">Затронутые ленты (%1$d из %2$d)</string>
     <string name="loading_ellipsis">Загрузка…</string>

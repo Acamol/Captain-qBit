@@ -373,7 +373,6 @@
     <string name="add_matched_torrents_as_label">Add matched torrents as</string>
     <string name="use_global_default_label">Use global default</string>
     <string name="started_label">Started</string>
-    <string name="category_pick_or_type_label">Category (pick or type a new one)</string>
     <string name="content_layout_label">Content layout</string>
     <string name="content_layout_original">Original</string>
     <string name="content_layout_subfolder">Subfolder</string>

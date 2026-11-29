@@ -23,12 +23,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,6 +61,7 @@ import dev.yashgarg.qbit.ui.compose.FormSection
 import dev.yashgarg.qbit.ui.compose.FormSwitch
 import dev.yashgarg.qbit.ui.compose.TorrentContentSelectionView
 import dev.yashgarg.qbit.ui.compose.allFileIndices
+import dev.yashgarg.qbit.ui.server.CategoryField
 import dev.yashgarg.qbit.ui.server.FileSelectionUiState
 import dev.yashgarg.qbit.ui.server.ServerViewModel
 import dev.yashgarg.qbit.ui.torrent.filterContentTree
@@ -106,6 +102,7 @@ fun AddTorrentScreen(
     val confirming by viewModel.confirmingAdd.collectAsState()
     val addConfirmed by viewModel.addConfirmed.collectAsState()
     val fileSelection by viewModel.fileSelection.collectAsState()
+    val categoryColors by viewModel.categoryColors.collectAsState()
     val confirmationError = fileSelection?.confirmationError
 
     LaunchedEffect(addConfirmed) {
@@ -122,7 +119,6 @@ fun AddTorrentScreen(
     var filesUnavailableReason by rememberSaveable { mutableStateOf<Int?>(null) }
     var magnetError by rememberSaveable { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    var categoryExpanded by rememberSaveable { mutableStateOf(false) }
     var filesSearchOpen by rememberSaveable { mutableStateOf(false) }
     var filesQuery by rememberSaveable { mutableStateOf("") }
 
@@ -374,10 +370,9 @@ fun AddTorrentScreen(
                             },
                             onPickFile = { filePicker.launch(arrayOf(TORRENT_MIMETYPE)) },
                             categories = orderedCategories,
+                            categoryColors = categoryColors,
                             category = category,
-                            categoryExpanded = categoryExpanded,
                             onCategoryChange = { category = it },
-                            onCategoryExpandedChange = { categoryExpanded = it },
                             saveCategory = saveCategory,
                             onSaveCategoryChange = { saveCategory = it },
                             autoTmm = autoTmm,
@@ -421,10 +416,9 @@ private fun OptionsTab(
     onPaste: () -> Unit,
     onPickFile: () -> Unit,
     categories: List<String>,
+    categoryColors: Map<String, Int>,
     category: String,
-    categoryExpanded: Boolean,
     onCategoryChange: (String) -> Unit,
-    onCategoryExpandedChange: (Boolean) -> Unit,
     saveCategory: Boolean,
     onSaveCategoryChange: (Boolean) -> Unit,
     autoTmm: Boolean,
@@ -484,40 +478,12 @@ private fun OptionsTab(
             title = stringResource(CommonR.string.download_options_section_title),
             icon = Icons.Filled.Tune,
         ) {
-            ExposedDropdownMenuBox(
-                expanded = categoryExpanded,
-                onExpandedChange = onCategoryExpandedChange,
-            ) {
-                OutlinedTextField(
-                    value = category,
-                    onValueChange = onCategoryChange,
-                    label = { Text(stringResource(CommonR.string.category_pick_or_type_label)) },
-                    singleLine = true,
-                    trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded)
-                    },
-                    modifier =
-                        Modifier.fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
-                )
-                val suggestions = categories.filter { it.isNotBlank() }
-                if (suggestions.isNotEmpty()) {
-                    ExposedDropdownMenu(
-                        expanded = categoryExpanded,
-                        onDismissRequest = { onCategoryExpandedChange(false) },
-                    ) {
-                        suggestions.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option) },
-                                onClick = {
-                                    onCategoryChange(option)
-                                    onCategoryExpandedChange(false)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            CategoryField(
+                category = category,
+                categories = categories,
+                categoryColors = categoryColors,
+                onCategoryChange = onCategoryChange,
+            )
 
             FormSwitch(
                 label = stringResource(CommonR.string.save_as_default_category_label),

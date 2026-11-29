@@ -34,6 +34,7 @@ fun SingleChoiceSheet(
     onNew: (() -> Unit)? = null,
     dismissLabel: String? = null,
     header: @Composable (() -> Unit)? = null,
+    leading: @Composable ((Int) -> Unit)? = null,
 ) {
     ChoiceSheet(
         title = title,
@@ -46,6 +47,7 @@ fun SingleChoiceSheet(
         onNew = onNew,
         dismissLabel = dismissLabel,
         header = header,
+        leading = leading,
     )
 }
 
@@ -101,6 +103,7 @@ private fun ChoiceSheet(
     onNew: (() -> Unit)? = null,
     dismissLabel: String? = null,
     header: @Composable (() -> Unit)? = null,
+    leading: @Composable ((Int) -> Unit)? = null,
 ) {
     var query by remember { mutableStateOf("") }
     val visible = labels.indices.filter { labels[it].contains(query, ignoreCase = true) }
@@ -136,7 +139,13 @@ private fun ChoiceSheet(
                         if (multiple) {
                             CheckboxRow(labels[index], index in selected) { onToggle(index) }
                         } else {
-                            SelectableRow(labels[index], index in selected) { onToggle(index) }
+                            SelectableRow(
+                                labels[index],
+                                index in selected,
+                                leading = leading?.let { { it(index) } },
+                            ) {
+                                onToggle(index)
+                            }
                         }
                     }
                 }

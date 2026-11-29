@@ -1,5 +1,6 @@
 package dev.yashgarg.qbit.ui.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -143,7 +144,12 @@ fun SingleChoiceDialog(
 
 /** A radio button and label, as used by [SingleChoiceDialog]. */
 @Composable
-fun SelectableRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun SelectableRow(
+    label: String,
+    selected: Boolean,
+    leading: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
@@ -151,6 +157,7 @@ fun SelectableRow(label: String, selected: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
+        if (leading != null) Box(Modifier.padding(start = 12.dp)) { leading() }
         Text(label, Modifier.padding(start = 12.dp))
     }
 }

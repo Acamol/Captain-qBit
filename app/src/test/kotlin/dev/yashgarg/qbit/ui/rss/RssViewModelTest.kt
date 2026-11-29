@@ -3,6 +3,7 @@ package dev.yashgarg.qbit.ui.rss
 import android.app.Application
 import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.TaskExecutor
+import androidx.datastore.core.DataStore
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.github.michaelbull.result.Err
@@ -11,9 +12,12 @@ import com.github.michaelbull.result.Result
 import dev.yashgarg.qbit.MainDispatcherRule
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.QbitRepository
+import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.ui.navigation.Routes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -97,11 +101,21 @@ class RssViewModelTest {
             onBlocking { getRssAutoDownloadingEnabled() } doReturn Ok(false)
         }
 
+    private val prefsStore =
+        object : DataStore<AppPreferences> {
+            override val data: Flow<AppPreferences> = flowOf(AppPreferences())
+
+            override suspend fun updateData(
+                transform: suspend (t: AppPreferences) -> AppPreferences,
+            ): AppPreferences = transform(AppPreferences())
+        }
+
     private fun viewModel(editingName: String? = null) =
         RssViewModel(
                 repository,
                 SavedStateHandle(mapOf(Routes.ARG_RSS_RULE_NAME to editingName)),
                 application,
+                prefsStore,
             )
             .also {
                 viewModels.put("rss", it)

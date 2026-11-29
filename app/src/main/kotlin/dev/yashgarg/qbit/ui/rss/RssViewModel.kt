@@ -1,6 +1,7 @@
 package dev.yashgarg.qbit.ui.rss
 
 import android.app.Application
+import androidx.datastore.core.DataStore
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.github.michaelbull.result.Err
@@ -13,6 +14,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.QbitRepository
 import dev.yashgarg.qbit.data.manager.ClientManager
+import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.ui.common.StatusViewModel
 import dev.yashgarg.qbit.ui.navigation.Routes
 import dev.yashgarg.qbit.utils.friendlyMessage
@@ -22,9 +24,13 @@ import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import qbittorrent.models.RssRule
@@ -43,9 +49,15 @@ constructor(
     private val repository: QbitRepository,
     savedStateHandle: SavedStateHandle,
     application: Application,
+    prefsStore: DataStore<AppPreferences>,
 ) : StatusViewModel(application) {
     private val _uiState = MutableStateFlow(RssState())
     val uiState = _uiState.asStateFlow()
+
+    val categoryColors: StateFlow<Map<String, Int>> =
+        prefsStore.data
+            .map { it.categoryColors }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val itemPath: String? = savedStateHandle.get<String>(Routes.ARG_RSS_ITEM_PATH)
     val ruleName: String? =

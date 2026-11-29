@@ -65,6 +65,7 @@ import dev.yashgarg.qbit.ui.compose.FullScreenEditor
 import dev.yashgarg.qbit.ui.compose.MultipleChoiceSheet
 import dev.yashgarg.qbit.ui.navigation.AppNavigator
 import dev.yashgarg.qbit.ui.navigation.NavCommand
+import dev.yashgarg.qbit.ui.server.CategoryField
 import dev.yashgarg.qbit.ui.server.TooltipIconButton
 import qbittorrent.models.RssRule
 
@@ -104,6 +105,7 @@ private fun Boolean?.toPausedMode(): PausedMode =
 @Composable
 fun RssRuleEditorScreen(appNavigator: AppNavigator, viewModel: RssViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val categoryColors by viewModel.categoryColors.collectAsStateWithLifecycle()
     val editingName = viewModel.ruleName
     val existing = editingName?.let { state.rules[it] }
 
@@ -112,7 +114,6 @@ fun RssRuleEditorScreen(appNavigator: AppNavigator, viewModel: RssViewModel = hi
     val editorRule =
         if (editingName == null) draft ?: remember { RssRule() } else existing?.let { draft ?: it }
     var showFeedPicker by remember { mutableStateOf(false) }
-    var categoryExpanded by remember { mutableStateOf(false) }
     var showRemoveConfirm by remember { mutableStateOf(false) }
     var contentLayoutExpanded by remember { mutableStateOf(false) }
     var loadingMatches by remember { mutableStateOf(false) }
@@ -321,42 +322,12 @@ fun RssRuleEditorScreen(appNavigator: AppNavigator, viewModel: RssViewModel = hi
                     }
                 }
 
-                ExposedDropdownMenuBox(
-                    expanded = categoryExpanded,
-                    onExpandedChange = { categoryExpanded = it },
-                ) {
-                    OutlinedTextField(
-                        value = rule.assignedCategory,
-                        onValueChange = { draft = rule.copy(assignedCategory = it) },
-                        label = {
-                            Text(stringResource(CommonR.string.category_pick_or_type_label))
-                        },
-                        singleLine = true,
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded)
-                        },
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
-                    )
-                    val suggestions = state.availableCategories.filter { it.isNotBlank() }
-                    if (suggestions.isNotEmpty()) {
-                        ExposedDropdownMenu(
-                            expanded = categoryExpanded,
-                            onDismissRequest = { categoryExpanded = false },
-                        ) {
-                            suggestions.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option) },
-                                    onClick = {
-                                        draft = rule.copy(assignedCategory = option)
-                                        categoryExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
+                CategoryField(
+                    category = rule.assignedCategory,
+                    categories = state.availableCategories,
+                    categoryColors = categoryColors,
+                    onCategoryChange = { draft = rule.copy(assignedCategory = it) },
+                )
                 OutlinedTextField(
                     value = rule.savePath,
                     onValueChange = { draft = rule.copy(savePath = it) },

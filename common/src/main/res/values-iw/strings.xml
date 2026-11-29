@@ -233,7 +233,6 @@
     <string name="use_regex_label">שימוש בביטויים רגולריים</string>
     <string name="episode_filter_label">סינון פרקים</string>
     <string name="smart_episode_filter_label">סינון פרקים חכם</string>
-    <string name="category_pick_or_type_label">קטגוריה (לבחור או להקליד חדשה)</string>
     <string name="loading_ellipsis">טוען…</string>
     <string name="stat_all_time_upload">העלאה של כל הזמנים</string>
     <string name="stat_all_time_download">הורדה של כל הזמנים</string>
