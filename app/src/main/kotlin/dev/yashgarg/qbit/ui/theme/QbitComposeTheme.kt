@@ -52,8 +52,9 @@ fun QbitComposeTheme(dynamicColors: Boolean = false, content: @Composable () -> 
 
 /**
  * The app's brand color scheme, read from the `theme_*` color resources (which auto-resolve
- * light/dark via resource qualifiers). Roles without a brand value (tertiary, outlineVariant, …)
- * keep the Material 3 baseline, matching the theme's prior behavior.
+ * light/dark via resource qualifiers). Light mode also brands the surface-container family so cards
+ * and bars aren't the baseline's lavender; other unbranded roles (tertiary, and all of dark's
+ * containers) keep the Material 3 baseline.
  */
 @Composable
 private fun appColorScheme(darkTheme: Boolean): ColorScheme {
@@ -66,7 +67,22 @@ private fun appColorScheme(darkTheme: Boolean): ColorScheme {
  * (the home-screen widget) can resolve it against an explicit light or dark configuration.
  */
 fun brandColorScheme(darkTheme: Boolean, color: (Int) -> Color): ColorScheme {
-    val base = if (darkTheme) darkColorScheme() else lightColorScheme()
+    val base =
+        if (darkTheme) {
+            darkColorScheme()
+        } else {
+            lightColorScheme(
+                surfaceTint = color(R.color.theme_primary),
+                surfaceDim = color(R.color.theme_light_surface_dim),
+                surfaceBright = color(R.color.theme_light_surface_bright),
+                surfaceContainerLowest = color(R.color.theme_light_surface_container_lowest),
+                surfaceContainerLow = color(R.color.theme_light_surface_container_low),
+                surfaceContainer = color(R.color.theme_light_surface_container),
+                surfaceContainerHigh = color(R.color.theme_light_surface_container_high),
+                surfaceContainerHighest = color(R.color.theme_light_surface_container_highest),
+                outlineVariant = color(R.color.theme_light_outline_variant),
+            )
+        }
     return base.copy(
         primary = color(R.color.theme_primary),
         onPrimary = color(R.color.theme_on_primary),

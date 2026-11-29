@@ -35,4 +35,14 @@
     <color name="theme_inverse_on_surface">#EFF1F3</color>
     <color name="theme_inverse_surface">#2E3132</color>
     <color name="theme_inverse_primary">#5CD4EF</color>
+    <!-- Light-only: cyan-tinted neutral tones (from the #00687C seed) replacing the Material
+         baseline's lavender containers. Dark mode keeps the baseline roles on purpose. -->
+    <color name="theme_light_surface_dim">#D5DBDD</color>
+    <color name="theme_light_surface_bright">#FBFCFE</color>
+    <color name="theme_light_surface_container_lowest">#FFFFFF</color>
+    <color name="theme_light_surface_container_low">#EEF5F7</color>
+    <color name="theme_light_surface_container">#E8EFF1</color>
+    <color name="theme_light_surface_container_high">#E3E9EB</color>
+    <color name="theme_light_surface_container_highest">#DDE4E6</color>
+    <color name="theme_light_outline_variant">#BFC8CC</color>
 </resources>
