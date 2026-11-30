@@ -17,6 +17,8 @@ data class SearchState(
     val selectedPlugin: String? = null,
     val category: String = CATEGORY_ALL,
     val sort: SearchSort = SearchSort.SEEDERS,
+    val searchQuery: String = "",
+    val resultFilter: SearchResultFilter = SearchResultFilter(),
     val phase: SearchPhase = SearchPhase.IDLE,
     val results: List<SearchResult> = emptyList(),
     val error: String? = null,
