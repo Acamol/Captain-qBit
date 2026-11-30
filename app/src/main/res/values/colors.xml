@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Status colors (stalled/seeding/error) used for both text and progress fills. These are the
-         LIGHT-mode shades, darkened for readable text on a light surface; the brighter dark-mode
-         values live in values-night/colors.xml. -->
+    <!-- Status colors (stalled/seeding/error) used for text. These are the LIGHT-mode shades,
+         darkened for readable text on a light surface; the brighter dark-mode values live in
+         values-night/colors.xml. -->
     <color name="yellow">#8D6E00</color>
-    <color name="green">#2E7D32</color>
+    <color name="green">#147A46</color>
     <color name="red">#C62828</color>
     <color name="grey">#5F6368</color>
+    <!-- Progress fills don't need text contrast, so light mode uses lighter, fresher shades. -->
+    <color name="progress_green">#2BAE66</color>
+    <color name="progress_yellow">#E0A800</color>
 
     <color name="md_theme_dark_seed">#45CFEE</color>
 
@@ -35,4 +38,14 @@
     <color name="theme_inverse_on_surface">#EFF1F3</color>
     <color name="theme_inverse_surface">#2E3132</color>
     <color name="theme_inverse_primary">#5CD4EF</color>
+    <!-- Light-only: cyan-tinted neutral tones (from the #00687C seed) replacing the Material
+         baseline's lavender containers. Dark mode keeps the baseline roles on purpose. -->
+    <color name="theme_light_surface_dim">#D5DBDD</color>
+    <color name="theme_light_surface_bright">#FBFCFE</color>
+    <color name="theme_light_surface_container_lowest">#FFFFFF</color>
+    <color name="theme_light_surface_container_low">#EEF5F7</color>
+    <color name="theme_light_surface_container">#E8EFF1</color>
+    <color name="theme_light_surface_container_high">#E3E9EB</color>
+    <color name="theme_light_surface_container_highest">#DDE4E6</color>
+    <color name="theme_light_outline_variant">#BFC8CC</color>
 </resources>

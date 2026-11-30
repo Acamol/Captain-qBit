@@ -52,20 +52,20 @@ sealed interface NavCommand {
 
     data object OpenVersion : NavCommand
 
-    /** Open the read-only viewer for the remote qBittorrent server's main log. */
-    data object OpenLogs : NavCommand
+    data object OpenServerOverview : NavCommand
 
     /** The server speed-limit settings: global, alternate, and the schedule. */
     data object OpenSpeedLimits : NavCommand
 
     /** Settings sub-pages linked from the main settings screen. */
-    data object OpenServerSettings : NavCommand
-
     data object OpenPrivacySettings : NavCommand
 
     data object OpenNotificationSettings : NavCommand
 
     data object OpenAppearanceSettings : NavCommand
+
+    /** Which details torrent cards show; opened from the appearance settings. */
+    data object OpenTorrentCardSettings : NavCommand
 
     data object OpenSyncSettings : NavCommand
 
@@ -76,6 +76,8 @@ sealed interface NavCommand {
 
     /** Manage the server's search plugins. */
     data object OpenSearchPlugins : NavCommand
+
+    data object OpenRss : NavCommand
 
     /** Open the article list for one feed. [itemPath] is the feed's `\`-joined tree path. */
     data class OpenRssArticles(val itemPath: String) : NavCommand

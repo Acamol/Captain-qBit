@@ -22,23 +22,30 @@ import dagger.assisted.AssistedInject
 import dev.yashgarg.qbit.MainActivity
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
+import dev.yashgarg.qbit.data.daos.ConfigDao
 import dev.yashgarg.qbit.data.manager.ClientManager
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.data.models.OwnAdds
 import dev.yashgarg.qbit.data.models.OwnAdds.pruned
+import dev.yashgarg.qbit.data.models.activeServer
 import dev.yashgarg.qbit.notifications.AppNotificationManager
+import dev.yashgarg.qbit.notifications.EventNotificationOpenActivity
+import dev.yashgarg.qbit.notifications.EventNotifications
 import dev.yashgarg.qbit.ui.rss.flattenFeeds
 import dev.yashgarg.qbit.utils.LocalizedContext
 import dev.yashgarg.qbit.utils.TorrentFileParser
 import dev.yashgarg.qbit.utils.nowMinutesOfDay
 import dev.yashgarg.qbit.utils.shouldSilenceEventAlert
 import dev.yashgarg.qbit.utils.toHumanReadable
+import dev.yashgarg.qbit.widget.StatusWidgetState
+import dev.yashgarg.qbit.widget.StatusWidgetUpdater
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import qbittorrent.getGlobalTransferInfo
 import qbittorrent.getRssItems
 import qbittorrent.getRssRefreshIntervalMinutes
+import qbittorrent.getSpeedLimitsMode
 import qbittorrent.getTorrents
 import qbittorrent.models.RssItem
 import qbittorrent.models.Torrent
@@ -51,6 +58,7 @@ constructor(
     @Assisted workerParams: WorkerParameters,
     private val clientManager: ClientManager,
     private val prefsStore: DataStore<AppPreferences>,
+    private val configDao: ConfigDao,
 ) : CoroutineWorker(appContext, workerParams) {
 
     // Notification text has to honour the language chosen in the app, which the worker's
@@ -62,16 +70,27 @@ constructor(
     // Lets WorkManager start this as an expedited foreground service right away. Pick the channel
     // up front from the user's prefs so an events-only user never even briefly sees the louder
     // status notification.
-    override suspend fun getForegroundInfo(): ForegroundInfo =
-        if (prefsStore.data.first().statusNotification) {
-            createForegroundInfo(localized.getString(CommonR.string.status_connecting), "")
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        val prefs = prefsStore.data.first()
+        val serverName = serverName(prefs)
+        return if (prefs.statusNotification) {
+            createForegroundInfo(
+                localized.getString(CommonR.string.status_connecting),
+                "",
+                serverName = serverName,
+            )
         } else {
             createForegroundInfo(
-                localized.getString(CommonR.string.app_name),
+                null,
                 localized.getString(CommonR.string.status_alerts_are_on),
                 minimal = true,
+                serverName = serverName,
             )
         }
+    }
+
+    private suspend fun serverName(prefs: AppPreferences): String? =
+        configDao.getConfigs().first().activeServer(prefs.activeServerId)?.serverName
 
     override suspend fun doWork(): Result {
         // Promote to a foreground service immediately, while the app is still likely in the
@@ -93,6 +112,7 @@ constructor(
         var lastStatusFetch = 0L
         var lastEventFetch = 0L
         var lastRssFetch = 0L
+        var lastWidgetCountsFetch = 0L
         // Refetched from the server each time the RSS branch actually runs (see below) - there's no
         // separate app-side setting for this on purpose, since checking faster than qBittorrent's
         // own rss_refresh_interval just re-reads the same cached articles. Falls back to a sane
@@ -123,6 +143,22 @@ constructor(
                 if (now - lastStatusFetch >= prefs.statusRefreshIntervalMs) {
                     try {
                         val info = client.getGlobalTransferInfo()
+                        if (StatusWidgetUpdater.hasWidgets(applicationContext)) {
+                            // Speeds ride along with every status tick for free; the torrent list
+                            // behind the counts (and the alt-speed mode) is fetched far less often.
+                            val slow = now - lastWidgetCountsFetch >= WIDGET_COUNTS_INTERVAL_MS
+                            if (slow) lastWidgetCountsFetch = now
+                            StatusWidgetUpdater.showTransfer(
+                                applicationContext,
+                                serverName(prefs),
+                                info,
+                                counts =
+                                    if (slow) StatusWidgetState.countsOf(client.getTorrents())
+                                    else null,
+                                altSpeedLimits =
+                                    if (slow) client.getSpeedLimitsMode() == 1 else null,
+                            )
+                        }
                         setForeground(
                             createForegroundInfo(
                                 localized.getString(CommonR.string.status_server_connected),
@@ -131,6 +167,7 @@ constructor(
                                     info.dlInfoSpeed.toHumanReadable(),
                                     info.upInfoSpeed.toHumanReadable(),
                                 ),
+                                serverName = serverName(prefs),
                             ),
                         )
                     } catch (e: CancellationException) {
@@ -138,10 +175,18 @@ constructor(
                     } catch (e: Exception) {
                         // Show the server is unreachable rather than freezing the last live
                         // readout.
+                        if (StatusWidgetUpdater.hasWidgets(applicationContext)) {
+                            StatusWidgetUpdater.showStatus(
+                                applicationContext,
+                                StatusWidgetState.Status.OFFLINE,
+                                serverName(prefs),
+                            )
+                        }
                         setForeground(
                             createForegroundInfo(
                                 localized.getString(CommonR.string.status_server_offline),
                                 localized.getString(CommonR.string.status_reconnecting),
+                                serverName = serverName(prefs),
                             ),
                         )
                     }
@@ -153,9 +198,10 @@ constructor(
                 // instead of the speed readout.
                 setForeground(
                     createForegroundInfo(
-                        localized.getString(CommonR.string.app_name),
+                        null,
                         localized.getString(CommonR.string.status_alerts_are_on),
                         minimal = true,
+                        serverName = serverName(prefs),
                     ),
                 )
             }
@@ -477,23 +523,26 @@ constructor(
         rssItemPath: String? = null,
     ) {
         val intent =
-            Intent(applicationContext, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            Intent(applicationContext, EventNotificationOpenActivity::class.java).apply {
                 if (torrentHash != null) putExtra(MainActivity.EXTRA_TORRENT_HASH, torrentHash)
                 if (rssItemPath != null) putExtra(MainActivity.EXTRA_RSS_ITEM_PATH, rssItemPath)
+                putExtra(EventNotifications.EXTRA_NOTIFICATION_ID, id)
             }
         val pendingIntent =
-            PendingIntent.getActivity(applicationContext, id, intent, PendingIntent.FLAG_IMMUTABLE)
-        val notification =
-            AppNotificationManager.createEventNotification(
+            PendingIntent.getActivity(
                 applicationContext,
-                title,
-                content,
-                R.drawable.ic_stat_qbit,
-                pendingIntent,
-                quiet = inQuietHours(),
+                id,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-        AppNotificationManager.sendNotification(applicationContext, id, notification)
+        EventNotifications.post(
+            localized,
+            id,
+            title,
+            content,
+            pendingIntent,
+            quiet = inQuietHours(),
+        )
     }
 
     private fun Torrent.State.isChecking(): Boolean =
@@ -502,9 +551,10 @@ constructor(
             this == Torrent.State.CHECKING_RESUME_DATA
 
     private fun createForegroundInfo(
-        title: String,
+        status: String?,
         text: String,
         minimal: Boolean = false,
+        serverName: String? = null,
     ): ForegroundInfo {
         val closeIntent = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
         val intent =
@@ -521,7 +571,7 @@ constructor(
         val notification =
             AppNotificationManager.createNotification(
                 applicationContext,
-                title,
+                serverName ?: localized.getString(CommonR.string.app_name),
                 text,
                 R.drawable.ic_stat_qbit,
                 persistent = true,
@@ -529,7 +579,7 @@ constructor(
                     listOf(
                         Action(
                             null,
-                            localized.getString(CommonR.string.close_action),
+                            localized.getString(CommonR.string.stop_monitoring_action),
                             closeIntent,
                         ),
                     ),
@@ -538,6 +588,7 @@ constructor(
                 priority =
                     if (minimal) NotificationCompat.PRIORITY_MIN
                     else NotificationCompat.PRIORITY_LOW,
+                subText = status,
             )
         // Android 10+ requires declaring a foreground service type for setForeground(). From
         // Android 14 we use specialUse: this monitor runs as long as the user keeps it enabled,
@@ -557,6 +608,7 @@ constructor(
         // statusRefreshIntervalMs / eventPollIntervalMs, which only apply once a client exists.
         private const val RECONNECT_RETRY_MS = 5_000L
         private const val MIN_TICK_MS = 1_000L
+        private const val WIDGET_COUNTS_INTERVAL_MS = 60_000L
         private const val WORK_TAG = "status_update"
 
         // No network constraint on purpose: the poll loop already tolerates being offline (it

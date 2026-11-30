@@ -1,5 +1,6 @@
 package dev.yashgarg.qbit.ui.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ fun TextInputDialog(
     initial: String = "",
     singleLine: Boolean = true,
     extraContent: @Composable (() -> Unit)? = null,
+    onValueChange: (String) -> Unit = {},
 ) {
     var value by remember { mutableStateOf(initial) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -59,13 +61,14 @@ fun TextInputDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val hint = error ?: supportingText
                 OutlinedTextField(
                     value = value,
                     onValueChange = {
                         value = it
                         error = null
+                        onValueChange(it)
                     },
                     label = label?.let { { Text(it) } },
                     isError = error != null,
@@ -110,29 +113,6 @@ fun ConfirmDialog(
     )
 }
 
-/** [ConfirmDialog] with a second, non-destructive action beside Cancel. */
-@Composable
-fun ThreeActionDialog(
-    title: String,
-    positiveLabel: String,
-    onPositive: () -> Unit,
-    neutralLabel: String,
-    onNeutral: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        confirmButton = { TextButton(onClick = onPositive) { Text(positiveLabel) } },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onNeutral) { Text(neutralLabel) }
-                TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.cancel)) }
-            }
-        },
-    )
-}
-
 /** A radio list. Selecting a row reports it immediately; the only button dismisses. */
 @Composable
 fun SingleChoiceDialog(
@@ -164,14 +144,20 @@ fun SingleChoiceDialog(
 
 /** A radio button and label, as used by [SingleChoiceDialog]. */
 @Composable
-fun SelectableRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun SelectableRow(
+    label: String,
+    selected: Boolean,
+    leading: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
+        if (leading != null) Box(Modifier.padding(start = 12.dp)) { leading() }
         Text(label, Modifier.padding(start = 12.dp))
     }
 }

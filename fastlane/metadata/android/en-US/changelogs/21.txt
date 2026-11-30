@@ -1,0 +1,6 @@
+- Redesigned torrent list, details, server tools, RSS and search
+- Customize torrent card details, compact mode and the server overview
+- Automatic or custom category colors and a searchable category picker
+- New home-screen status widget and launcher shortcuts
+- Smoother progress, grouped notifications and improved add-torrent previews
+- Updated Hebrew and Russian translations

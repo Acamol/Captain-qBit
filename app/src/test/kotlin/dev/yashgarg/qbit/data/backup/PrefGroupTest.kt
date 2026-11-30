@@ -14,6 +14,34 @@ import org.junit.Test
 
 class PrefGroupTest {
 
+    @Test
+    fun `torrent density belongs to appearance and survives restoring that group`() {
+        val comfortable =
+            AppPreferences(
+                compactTorrentList = false,
+                showServerOverview = false,
+                torrentCardDetails = setOf("RATIO"),
+                addTorrentCategory = "linux",
+            )
+        val appearance = comfortable.extractGroups(setOf(PrefGroup.APPEARANCE))
+
+        assertFalse(appearance.compactTorrentList)
+        assertFalse(appearance.showServerOverview)
+        assertEquals("", appearance.addTorrentCategory)
+        val restored = AppPreferences().overlayGroup(PrefGroup.APPEARANCE, appearance)
+        assertFalse(restored.compactTorrentList)
+        assertFalse(restored.showServerOverview)
+        assertEquals(setOf("RATIO"), restored.torrentCardDetails)
+        assertTrue(comfortable.extractGroups(setOf(PrefGroup.FILTERS)).compactTorrentList)
+        assertTrue(comfortable.extractGroups(setOf(PrefGroup.FILTERS)).showServerOverview)
+        assertFalse(
+            comfortable.overlayGroup(PrefGroup.FILTERS, AppPreferences()).compactTorrentList,
+        )
+        assertFalse(
+            comfortable.overlayGroup(PrefGroup.FILTERS, AppPreferences()).showServerOverview,
+        )
+    }
+
     private val privacy =
         AppPreferences(
             appLockEnabled = true,
@@ -224,5 +252,18 @@ class PrefGroupTest {
         val legacy = ConfigBackup(servers = listOf(server()), preferences = AppPreferences())
 
         assertEquals(null, legacy.appLockWeakening(all, strictLock))
+    }
+
+    @Test
+    fun `backup keeps auto markers only for categories that have a color`() {
+        val backup =
+            configBackupOf(
+                emptyList(),
+                null,
+                emptySet(),
+                categoryColors = mapOf("movies" to 1),
+                autoCategoryColors = setOf("movies", "stale"),
+            )
+        assertEquals(setOf("movies"), backup.autoCategoryColors)
     }
 }

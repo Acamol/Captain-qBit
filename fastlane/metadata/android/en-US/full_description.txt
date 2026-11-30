@@ -2,19 +2,22 @@ Captain qBit is a modern Android app for managing a qBittorrent instance remotel
 
 Features:
 
-* Live torrent list with global and per-torrent speeds, progress, and ETA
-* Sort, search, and filter by status, category, tracker, or tags from a drawer sidebar
-* Category and tags shown as chips, with a colour you can pick per category
+* Redesigned live torrent list with global and per-torrent speeds, animated progress, and ETA
+* Sort, search, and filter by status, category, tracker, or tags
+* Customize the details shown on torrent cards, use a compact list, and show or hide the server overview
+* Category and tags shown as chips, with automatic or custom category colors
 * Manage multiple servers and switch between them
 * Add torrents via magnet links or .torrent files, with category, save path, start-paused, and Automatic Torrent Management options
 * Choose which files to download when adding, and set per-file priorities from the Files tab
 * Create categories on the fly, manage tags, recheck, reannounce, rename, and change save paths
-* Detailed view with Info, Files, Trackers, and Peers tabs, including a browsable file tree
-* Light, Dark, or System theme, with optional Material You dynamic colours
+* Detailed view with General, Files, Trackers, Peers, and Pieces tabs, including a searchable file tree
+* Light, Dark, or System theme, with optional Material You dynamic colors
 * Per-app language override, independent of your device's system language, with community translations via Weblate
-* Optional status notification, plus opt-in alerts when a download or force-recheck finishes,
+* Optional status notification, plus opt-in alerts when a download or force-recheck finishes or a torrent is added,
   with configurable refresh intervals to trade freshness for battery life
 * Browse RSS feeds and articles, with auto-download rules and notifications for new matches
+* Search torrents through your server's qBittorrent search plugins, and install, enable, or remove plugins
+* Home-screen status widget and launcher shortcuts for adding torrents, search, and RSS
 * Encrypted backup and restore of your servers and settings
 * Optional app lock with your fingerprint, face or device screen lock, with a choice of when it locks, plus hiding the app's preview in recent apps and blocking screenshots
 * Clear failure reasons when a torrent errors, instead of a bare "error"
@@ -24,6 +27,6 @@ Features:
 * Schedule the alternate speed limits: pick the time window and the days it applies to, and the server switches limits on its own
 * Works with qBittorrent 4.x and 5.x
 
-Captain qBit began as a fork of qBittorrent Manager by Yash Garg and builds on that foundation. It is free and open source under the GPL-3.0 license.
+Captain qBit has grown into its own project, originally based on qBittorrent Manager by Yash Garg. It is free and open source under the GPL-3.0 license.
 
 Source code and issue tracker: https://github.com/Acamol/Captain-qBit

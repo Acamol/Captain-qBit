@@ -81,7 +81,9 @@ abstract class SyncChangelogAssets : DefaultTask() {
 
 android {
     namespace = "dev.yashgarg.qbit"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         // Distinct from upstream (namespace stays dev.yashgarg.qbit) so this fork can be
@@ -89,8 +91,8 @@ android {
         applicationId = "dev.acamol.qbit"
         minSdk = 28
         targetSdk = 37
-        versionCode = 20
-        versionName = "1.10.0"
+        versionCode = 21
+        versionName = "2.0.0"
 
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -117,6 +119,13 @@ android {
     }
 
     buildTypes {
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview-$commitHash"
+            matchingFallbacks += listOf("debug")
+        }
+
         getByName("release") {
             isShrinkResources = true
             isMinifyEnabled = true
@@ -177,6 +186,11 @@ android {
     }
 }
 
+// initWith copies build settings, but not debug-only dependency configurations.
+configurations.named("previewImplementation") {
+    extendsFrom(configurations.getByName("debugImplementation"))
+}
+
 // Register the changelog sync as a generated assets dir on every variant.
 // addGeneratedSourceDirectory
 // carries the task dependency automatically, so the notes are present for any build — including
@@ -215,6 +229,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.ktx)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
     ksp(libs.androidx.hilt.compiler)
 
     implementation(libs.bundles.compose)

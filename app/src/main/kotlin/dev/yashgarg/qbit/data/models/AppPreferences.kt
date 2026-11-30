@@ -30,8 +30,15 @@ data class AppPreferences(
     /** Per-server view state (filters + sort), keyed by [ServerConfig.configId]. */
     val serverViewPrefs: Map<Int, ServerViewPrefs> = emptyMap(),
     val dynamicColors: Boolean = false,
+    val compactTorrentList: Boolean = true,
+    val showServerOverview: Boolean = true,
+    // TorrentCardDetail names shown on every torrent card. Stored as strings so a name added by a
+    // newer version doesn't break decoding here, and survives toggling the others.
+    val torrentCardDetails: Set<String> = TorrentCardDetail.DEFAULT_NAMES,
     val activeServerId: Int = -1,
     val categoryColors: Map<String, Int> = emptyMap(),
+    /** Categories whose [categoryColors] entry was picked by the app ("Auto"), not the user. */
+    val autoCategoryColors: Set<String> = emptySet(),
     val statusNotification: Boolean = true,
     val notifyOnComplete: Boolean = false,
     val notifyOnChecked: Boolean = false,
