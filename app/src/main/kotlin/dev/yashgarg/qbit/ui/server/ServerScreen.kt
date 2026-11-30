@@ -364,23 +364,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (hasSelection) {
-                                Text(
-                                    state.serverName.orEmpty(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            } else {
-                                ServerPickerDropdown(
-                                    name = state.serverName,
-                                    servers = servers,
-                                    activeServerId = activeServerId,
-                                    onSelect = viewModel::switchServer,
-                                    appNavigator = appNavigator,
-                                    textStyle = MaterialTheme.typography.labelMedium,
-                                )
-                            }
                         }
                     },
                     navigationIcon = {
@@ -556,6 +539,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                                     serverState != null
                             ) {
                                 ServerTransferSummary(
+                                    serverName = state.serverName,
                                     downloadSpeed = serverState.dlInfoSpeed,
                                     uploadSpeed = serverState.upInfoSpeed,
                                     freeSpace = serverState.freeSpace,
@@ -1036,6 +1020,7 @@ private fun FilterChips(state: ServerScreenState, viewModel: ServerViewModel) {
 
 @Composable
 private fun ServerTransferSummary(
+    serverName: String?,
     downloadSpeed: Long,
     uploadSpeed: Long,
     freeSpace: Long,
@@ -1056,8 +1041,20 @@ private fun ServerTransferSummary(
                     stringResource(CommonR.string.server_overview_action),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
                 )
+                if (!serverName.isNullOrBlank()) {
+                    Text(
+                        serverName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp),
+                        textAlign = TextAlign.End,
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
