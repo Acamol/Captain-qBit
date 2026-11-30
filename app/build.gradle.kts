@@ -91,8 +91,8 @@ android {
         applicationId = "dev.acamol.qbit"
         minSdk = 28
         targetSdk = 37
-        versionCode = 20
-        versionName = "1.10.0"
+        versionCode = 21
+        versionName = "2.0.0"
 
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

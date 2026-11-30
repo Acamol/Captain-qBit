@@ -1,0 +1,11 @@
+Captain qBit has a refreshed design across the torrent list, details, server tools, RSS, search, settings and forms.
+
+Choose which details appear on torrent cards, including ratio, use the compact list, or hide the server overview from Appearance settings. Switch servers directly from the torrent list. Progress animations are smoother, and category colors can be chosen automatically or customized.
+
+Create categories with a color and save path, and find existing categories with the searchable picker when adding a torrent or editing an RSS rule.
+
+Add a home-screen widget for server status and quick controls, or use launcher shortcuts to add a torrent, search or open RSS.
+
+Torrent notifications are grouped and show more information. Magnet file-selection previews stay stopped while you choose files, and interrupted additions can be recovered.
+
+Updated Hebrew and Russian translations.
