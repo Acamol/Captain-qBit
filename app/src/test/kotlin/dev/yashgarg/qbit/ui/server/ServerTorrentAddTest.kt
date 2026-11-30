@@ -39,6 +39,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.stub
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
+import qbittorrent.QBittorrentClient
 import qbittorrent.models.TorrentFile
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -82,8 +83,11 @@ class ServerTorrentAddTest {
         addResult.complete(Ok(Unit))
     }
 
-    private fun viewModel(): ServerViewModel {
-        val repository = mock<QbitRepository> { onBlocking { forCurrentClient() } doReturn client }
+    private fun viewModel(
+        repository: QbitRepository = mock {
+            onBlocking { forCurrentClient() } doReturn client
+        },
+    ): ServerViewModel {
         val dao = mock<ConfigDao> { on { getConfigs() } doReturn flowOf(emptyList()) }
         val manager = mock<ClientManager> { on { configStatus } doReturn MutableSharedFlow() }
         val application =
@@ -91,6 +95,12 @@ class ServerTorrentAddTest {
                 on {
                     getString(CommonR.string.status_add_torrent_url_failure, *emptyArray<Any>())
                 } doReturn "Add failed"
+                on {
+                    getString(CommonR.string.status_add_torrent_url_success, *emptyArray<Any>())
+                } doReturn "Added"
+                on {
+                    getString(CommonR.string.error_torrent_already_exists, *emptyArray<Any>())
+                } doReturn "Already exists"
                 on {
                     getString(CommonR.string.status_add_torrent_file_success, *emptyArray<Any>())
                 } doReturn "Added"
@@ -237,5 +247,66 @@ class ServerTorrentAddTest {
         assertEquals("Added with a temporary tag", status.await())
         verify(client, times(2)).deleteTags(listOf(marker))
         verify(client).toggleTorrentsState(listOf(hash), pause = false)
+    }
+
+    @Test
+    fun `preview uses selected server and cleans up its client and own-add marker`() = runTest {
+        val ownedClient = mock<QBittorrentClient>()
+        val repository =
+            mock<QbitRepository> {
+                onBlocking { forServer(42) } doReturn (client to ownedClient)
+            }
+        prefs.data.value =
+            AppPreferences(activeServerId = 7, notifyOnAdded = true, notifySkipOwnAdds = true)
+        val model = viewModel(repository)
+
+        assertTrue(model.prepareMagnetSelection(url, 42))
+        completeAdd()
+        runCurrent()
+        assertTrue(prefs.data.value.notifOwnAdds.keys.any { it.startsWith("42|") })
+        model.cancelFileSelection()
+        runCurrent()
+
+        verify(repository).forServer(42)
+        verify(repository, never()).forCurrentClient()
+        verify(client).removeTorrents(listOf(hash), false)
+        verify(ownedClient).close()
+        assertTrue(prefs.data.value.notifOwnAdds.isEmpty())
+        assertEquals(7, prefs.data.value.activeServerId)
+    }
+
+    @Test
+    fun `categories use and close the selected server client`() = runTest {
+        val ownedClient = mock<QBittorrentClient>()
+        client.stub { onBlocking { getCategories() } doReturn Ok(listOf("target")) }
+        val repository =
+            mock<QbitRepository> {
+                onBlocking { forServer(42) } doReturn (client to ownedClient)
+            }
+        val model = viewModel(repository)
+
+        assertEquals(Ok(listOf("target")), model.addServerCategories(42))
+        verify(ownedClient).close()
+        verify(repository, never()).forCurrentClient()
+    }
+
+    @Test
+    fun `plain magnet add checks duplicates on selected server`() = runTest {
+        val ownedClient = mock<QBittorrentClient>()
+        client.stub { onBlocking { getTorrentTags(hash) } doReturn Ok(listOf("existing")) }
+        val repository =
+            mock<QbitRepository> {
+                onBlocking { forServer(42) } doReturn (client to ownedClient)
+            }
+        val model = viewModel(repository)
+
+        val status = async { model.status.first() }
+        runCurrent()
+        model.addTorrentUrl(url, serverId = 42)
+        runCurrent()
+
+        assertEquals("Already exists", status.await())
+        verify(client, never()).addTorrentUrl(any(), any(), any(), any(), any(), any(), any())
+        verify(ownedClient).close()
     }
 }

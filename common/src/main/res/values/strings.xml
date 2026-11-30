@@ -806,6 +806,8 @@
 
     <!-- ViewModel status messages -->
     <string name="status_add_torrent_url_success">Successfully added torrent</string>
+    <string name="add_destination_server">Destination server</string>
+    <string name="add_categories_load_failed">Could not load categories for this server.</string>
     <string name="status_add_torrent_url_failure">Failed to add torrent</string>
     <string name="status_add_torrent_file_success">Successfully added file</string>
     <string name="status_torrent_added_tag_cleanup_failed">Torrent added. Remove the temporary tag %1$s manually.</string>

@@ -102,7 +102,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
@@ -118,7 +117,6 @@ import dev.yashgarg.qbit.ui.dialogs.AddTorrentScreen
 import dev.yashgarg.qbit.ui.navigation.AppNavigator
 import dev.yashgarg.qbit.ui.navigation.NavCommand
 import dev.yashgarg.qbit.ui.navigation.NoWindowInsets
-import dev.yashgarg.qbit.utils.TorrentHashUtil
 import dev.yashgarg.qbit.utils.friendlyMessage
 import dev.yashgarg.qbit.utils.hasExpired
 import dev.yashgarg.qbit.utils.isNotYetValid
@@ -129,7 +127,6 @@ import dev.yashgarg.qbit.utils.toHumanReadable
 import dev.yashgarg.qbit.utils.validFromText
 import dev.yashgarg.qbit.utils.validUntilText
 import dev.yashgarg.qbit.validation.LinkValidator
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -137,7 +134,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -151,7 +147,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
-    val torrentAlreadyExistsMessage = stringResource(CommonR.string.torrent_already_exists)
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val torrents by viewModel.sortedTorrents.collectAsStateWithLifecycle()
@@ -279,27 +274,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
         val isLink = linkValidator.isValid(uri)
         val isFile = uri.startsWith("content://") || uri.startsWith("file://")
         if (!isLink && !isFile) return
-        scope.launch {
-            val incomingHash =
-                if (isLink) TorrentHashUtil.infoHashFromMagnet(uri)
-                else
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                                context.contentResolver.openInputStream(uri.toUri())?.use {
-                                    it.readBytes()
-                                }
-                            }
-                            .getOrNull()
-                            ?.let(TorrentHashUtil::infoHashFromTorrent)
-                    }
-            val existing = viewModel.uiState.value.data?.torrents?.keys.orEmpty()
-            if (incomingHash != null && existing.contains(incomingHash)) {
-                Toast.makeText(context, torrentAlreadyExistsMessage, Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-            if (isLink) openTorrentDialog(prefillUrl = uri)
-            else openTorrentDialog(prefillFileUri = uri)
-        }
+        if (isLink) openTorrentDialog(prefillUrl = uri) else openTorrentDialog(prefillFileUri = uri)
     }
 
     // Torrent-file/magnet VIEW intents (cold start or already-running), handed off by MainActivity
@@ -907,7 +882,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
         val prefs by viewModel.addTorrentPrefs.collectAsStateWithLifecycle()
         AddTorrentScreen(
             viewModel = viewModel,
-            availableCategories = state.availableCategories,
             defaultAutoTmm = prefs.addTorrentAutoTmm,
             defaultPaused = prefs.addTorrentPaused,
             defaultCategory = prefs.addTorrentCategory,

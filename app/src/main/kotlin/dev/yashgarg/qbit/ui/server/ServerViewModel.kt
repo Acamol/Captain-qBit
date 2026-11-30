@@ -7,6 +7,7 @@ import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
+import com.github.michaelbull.result.coroutines.runSuspendCatching
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.map
 import com.github.michaelbull.result.onErr
@@ -43,6 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import qbittorrent.QBittorrentClient
 import qbittorrent.models.Torrent
 import qbittorrent.models.TorrentFile
 
@@ -333,45 +335,98 @@ constructor(
         savePath: String? = null,
         paused: Boolean? = null,
         autoTmm: Boolean? = null,
+        serverId: Int? = null,
     ) {
-        launchStatus(
+        launchAddStatus(
             successMessage = getString(CommonR.string.status_add_torrent_url_success),
             failureMessage = getString(CommonR.string.status_add_torrent_url_failure),
         ) {
-            val magnetHash = TorrentFileParser.magnetHash(url)
-            if (magnetHash == null && skipOwnAddsActive()) {
-                // A plain .torrent link has no hash to read off the URL, so fetch it here to learn
-                // the hash, then upload those bytes (a single fetch, so single-use links survive).
-                // If the phone can't fetch or parse it, fall through to a normal server-side add;
-                // that add simply isn't suppressed.
-                val bytes = withContext(Dispatchers.IO) { TorrentDownloader.fetch(url) }
-                val parsed = bytes?.let(TorrentFileParser::parse)
-                if (bytes != null && parsed != null) {
-                    val ownKey = rememberOwnAdd(parsed.hash)
-                    return@launchStatus repository
-                        .addTorrentFile(bytes, category, savePath, paused, autoTmm)
-                        .onErr { forgetOwnAdd(ownKey) }
+            withAddRepository(serverId) { target ->
+                val magnetHash = TorrentFileParser.magnetHash(url)
+                if (magnetHash != null) {
+                    target
+                        .getTorrentTags(magnetHash)
+                        .onErr {
+                            return@withAddRepository Err(it)
+                        }
+                        .onOk {
+                            if (it != null) return@withAddRepository Err(TorrentAlreadyPresent())
+                        }
                 }
-            }
-            val ownKey = rememberOwnAdd(magnetHash)
-            repository.addTorrentUrl(url, category, savePath, paused, autoTmm).onErr {
-                forgetOwnAdd(ownKey)
+                if (magnetHash == null && skipOwnAddsActive()) {
+                    // A plain .torrent link has no hash to read off the URL, so fetch it here to
+                    // learn
+                    // the hash, then upload those bytes (a single fetch, so single-use links
+                    // survive).
+                    // If the phone can't fetch or parse it, fall through to a normal server-side
+                    // add;
+                    // that add simply isn't suppressed.
+                    val bytes = withContext(Dispatchers.IO) { TorrentDownloader.fetch(url) }
+                    val parsed = bytes?.let(TorrentFileParser::parse)
+                    if (bytes != null && parsed != null) {
+                        val ownKey = rememberOwnAdd(parsed.hash, serverId)
+                        return@withAddRepository target
+                            .addTorrentFile(bytes, category, savePath, paused, autoTmm)
+                            .onErr { forgetOwnAdd(ownKey) }
+                    }
+                }
+                val ownKey = rememberOwnAdd(magnetHash, serverId)
+                target.addTorrentUrl(url, category, savePath, paused, autoTmm).onErr {
+                    forgetOwnAdd(ownKey)
+                }
             }
         }
     }
+
+    private suspend fun <T> withAddRepository(
+        serverId: Int?,
+        action: suspend (QbitRepository) -> Result<T, Throwable>,
+    ): Result<T, Throwable> = runSuspendCatching {
+        if (serverId == null) action(repository)
+        else {
+            val (target, client) = repository.forServer(serverId)
+            try {
+                action(target)
+            } finally {
+                client.close()
+            }
+        }
+    }
+        .andThen { it }
+
+    private fun launchAddStatus(
+        successMessage: String,
+        failureMessage: String,
+        action: suspend () -> Result<Unit, Throwable>,
+    ) {
+        viewModelScope.launch {
+            action()
+                .onOk { emitStatus(successMessage) }
+                .onErr {
+                    emitStatus(
+                        if (it is TorrentAlreadyPresent)
+                            getString(CommonR.string.error_torrent_already_exists)
+                        else it.friendlyMessage(failureMessage),
+                    )
+                }
+        }
+    }
+
+    suspend fun addServerCategories(serverId: Int): Result<List<String>, Throwable> =
+        withAddRepository(serverId) { it.getCategories() }
 
     /**
      * Records a torrent this app is about to add so the "torrent added" alert skips it. Done before
      * the add request, since the background worker could otherwise poll in between. A no-op unless
      * that alert is on, so nothing accumulates for users who don't use it.
      */
-    private suspend fun rememberOwnAdd(hash: String?): String? {
+    private suspend fun rememberOwnAdd(hash: String?, serverId: Int? = null): String? {
         if (hash == null) return null
         var recorded: String? = null
         val now = System.currentTimeMillis()
         prefsStore.updateData {
             if (!it.notifyOnAdded || !it.notifySkipOwnAdds) return@updateData it
-            val key = OwnAdds.key(it.activeServerId, hash)
+            val key = OwnAdds.key(serverId ?: it.activeServerId, hash)
             recorded = key
             it.copy(notifOwnAdds = it.notifOwnAdds.registered(key, now))
         }
@@ -393,13 +448,29 @@ constructor(
         savePath: String? = null,
         paused: Boolean? = null,
         autoTmm: Boolean? = null,
+        serverId: Int? = null,
     ) {
-        launchStatus(
+        launchAddStatus(
             successMessage = getString(CommonR.string.status_add_torrent_file_success),
             failureMessage = getString(CommonR.string.status_add_torrent_file_failure),
         ) {
-            TorrentFileParser.parse(bytes)?.let { rememberOwnAdd(it.hash) }
-            repository.addTorrentFile(bytes, category, savePath, paused, autoTmm)
+            withAddRepository(serverId) { target ->
+                val hash = TorrentFileParser.parse(bytes)?.hash
+                if (hash != null) {
+                    target
+                        .getTorrentTags(hash)
+                        .onErr {
+                            return@withAddRepository Err(it)
+                        }
+                        .onOk {
+                            if (it != null) return@withAddRepository Err(TorrentAlreadyPresent())
+                        }
+                }
+                val ownKey = rememberOwnAdd(hash, serverId)
+                target.addTorrentFile(bytes, category, savePath, paused, autoTmm).onErr {
+                    forgetOwnAdd(ownKey)
+                }
+            }
         }
     }
 
@@ -434,7 +505,7 @@ constructor(
      * Parses a `.torrent` locally and exposes its tree — nothing is sent to the server until
      * [confirmAdd]. Returns false when the file can't be parsed (v2-only or invalid).
      */
-    fun prepareTorrentFileSelection(bytes: ByteArray): Boolean {
+    fun prepareTorrentFileSelection(bytes: ByteArray, serverId: Int? = null): Boolean {
         if (_confirmingAdd.value) return false
         val parsed = TorrentFileParser.parse(bytes) ?: return false
         if (pendingSource != null) return false
@@ -450,7 +521,7 @@ constructor(
                     availability = 0f,
                 )
             }
-        pendingSource = PendingSource.TorrentBytes(bytes, parsed)
+        pendingSource = PendingSource.TorrentBytes(bytes, parsed, serverId)
         _fileSelection.value =
             FileSelectionUiState(parsed.name, TransformUtil.transformFilesToTree(synthetic, 0))
         return true
@@ -460,14 +531,14 @@ constructor(
      * Asks the server to stop at metadata before showing the magnet's file list. Safe to call
      * repeatedly with the same URL. Returns false for links without a v1 infohash.
      */
-    fun prepareMagnetSelection(url: String): Boolean {
+    fun prepareMagnetSelection(url: String, serverId: Int? = null): Boolean {
         if (_confirmingAdd.value) return false
         val hash = TorrentFileParser.magnetHash(url) ?: return false
         val source =
             when (val previous = pendingSource) {
-                null -> PendingSource.Magnet(url, hash)
+                null -> PendingSource.Magnet(url, hash, serverId)
                 is PendingSource.Magnet -> {
-                    if (previous.url != url) return false
+                    if (previous.url != url || previous.serverId != serverId) return false
                     if (_fileSelection.value?.error == null) return true
                     previous
                 }
@@ -486,8 +557,11 @@ constructor(
                 added.onErr {
                     showMetadataError(source, addFailure(it, source))
                     // No POST was made; ordinary Add remains available on older servers.
-                    if (it is MetadataStopUnsupported && pendingSource === source)
+                    if (it is MetadataStopUnsupported && pendingSource === source) {
+                        source.ownedClient?.close()
+                        source.ownedClient = null
                         pendingSource = null
+                    }
                 }
                 return@launch
             }
@@ -518,7 +592,7 @@ constructor(
         val source = pendingSource ?: return
         if (_confirmingAdd.value) return
         if (source is PendingSource.Magnet && _fileSelection.value?.tree == null) {
-            prepareMagnetSelection(source.url)
+            prepareMagnetSelection(source.url, source.serverId)
             return
         }
         _confirmingAdd.value = true
@@ -558,13 +632,29 @@ constructor(
             source.session
                 ?: run {
                     val bound =
-                        repository.forCurrentClient()
-                            ?: return Err(IllegalStateException("No active qBittorrent client"))
+                        if (source.serverId == null) {
+                            repository.forCurrentClient()
+                                ?: return Err(IllegalStateException("No active qBittorrent client"))
+                        } else {
+                            val target =
+                                runSuspendCatching { repository.forServer(source.serverId) }
+                                    .onErr {
+                                        return Err(it)
+                                    }
+                                    .get()
+                                    ?: return Err(
+                                        IllegalStateException(
+                                            "Cannot create selected server client",
+                                        ),
+                                    )
+                            source.ownedClient = target.second
+                            target.first
+                        }
                     TorrentAddSession(bound, source.hash).also { source.session = it }
                 }
         return session
             .add { tag ->
-                val ownKey = rememberOwnAdd(source.hash)
+                val ownKey = rememberOwnAdd(source.hash, source.serverId)
                 val result =
                     when (source) {
                         is PendingSource.Magnet -> {
@@ -704,6 +794,7 @@ constructor(
     }
 
     private fun clearFileSelection() {
+        pendingSource?.ownedClient?.close()
         pendingSource = null
         _fileSelection.value = null
     }
@@ -1100,16 +1191,18 @@ data class FileSelectionUiState(
     val confirmationError: String? = null,
 )
 
-private sealed class PendingSource(val hash: String) {
+private sealed class PendingSource(val hash: String, val serverId: Int?) {
     var ownAddKey: String? = null
     var session: TorrentAddSession? = null
+    var ownedClient: QBittorrentClient? = null
 
     class TorrentBytes(
         val bytes: ByteArray,
         val parsed: TorrentFileParser.ParsedTorrent,
-    ) : PendingSource(parsed.hash)
+        serverId: Int?,
+    ) : PendingSource(parsed.hash, serverId)
 
-    class Magnet(val url: String, hash: String) : PendingSource(hash)
+    class Magnet(val url: String, hash: String, serverId: Int?) : PendingSource(hash, serverId)
 }
 
 private data class AddTorrentOptions(
