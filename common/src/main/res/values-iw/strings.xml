@@ -900,4 +900,26 @@
     <string name="widget_updating">הווידג\'ט מתעדכן</string>
     <string name="widget_pause_all">השהה את כל הטורנטים</string>
     <string name="widget_resume_all">המשך את כל הטורנטים</string>
+    <string name="torrent_card_details_none">שם, התקדמות ומהירויות בלבד</string>
+    <string name="torrent_card_details_reset">איפוס</string>
+    <string name="torrent_card_details_label">פרטים ברשימת הטורנטים</string>
+    <string name="torrent_card_details_main_section">פרטים ראשיים</string>
+    <string name="torrent_card_details_extra_section">פרטים נוספים</string>
+    <string name="torrent_card_preview_name">טורנט לדוגמה</string>
+    <string name="torrent_card_preview_tag">tag</string>
+    <string name="torrent_card_details_compact_note">בתצוגה המצומצמת, פרטים נוספים מוצגים בשורה אחת. פרטים שלא נכנסים לשורה לא יוצגו.</string>
+    <string name="card_detail_category">קטגוריה</string>
+    <string name="card_detail_tags">תגיות</string>
+    <string name="card_detail_remaining">גודל שנותר</string>
+    <string name="card_detail_eta">זמן משוער שנותר</string>
+    <string name="card_detail_peers">זורעים ועמיתים</string>
+    <string name="card_detail_ratio">יחס</string>
+    <string name="card_detail_uploaded">הועלה</string>
+    <string name="card_detail_downloaded">ירד</string>
+    <string name="card_detail_seeding_time">משך זמן זריעה</string>
+    <string name="card_detail_added_on">נוסף בתאריך</string>
+    <string name="card_detail_completed_on">הושלם בתאריך</string>
+    <string name="card_detail_tracker">עוקבן</string>
+    <string name="card_detail_availability">זמינות</string>
+    <string name="torrent_card_connected_value">%1$d (%2$d)</string>
 </resources>
