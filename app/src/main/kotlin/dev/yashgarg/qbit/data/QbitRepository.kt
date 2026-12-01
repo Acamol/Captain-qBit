@@ -54,6 +54,15 @@ private constructor(
         client().getCategories().map { it.name }.sorted()
     }
 
+    internal suspend fun getDefaultSavePath(): Result<String, Throwable> = runSuspendCatching {
+        client().getDefaultSavePath()
+    }
+
+    internal suspend fun getDirectoryContent(path: String): Result<List<String>, Throwable> =
+        runSuspendCatching {
+            client().getDirectoryContent(path)
+        }
+
     private suspend fun client(): QBittorrentClient =
         resolveClient() ?: throw IllegalStateException("No active qBittorrent client")
 

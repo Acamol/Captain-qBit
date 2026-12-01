@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelStore
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.get
+import com.github.michaelbull.result.onErr
 import dev.yashgarg.qbit.MainDispatcherRule
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.QbitRepository
@@ -13,6 +15,8 @@ import dev.yashgarg.qbit.data.daos.ConfigDao
 import dev.yashgarg.qbit.data.manager.ClientManager
 import dev.yashgarg.qbit.data.manager.PendingTorrentIntent
 import dev.yashgarg.qbit.data.models.AppPreferences
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -40,6 +44,7 @@ import org.mockito.kotlin.stub
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import qbittorrent.QBittorrentClient
+import qbittorrent.QBittorrentException
 import qbittorrent.models.TorrentFile
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -308,5 +313,75 @@ class ServerTorrentAddTest {
         assertEquals("Already exists", status.await())
         verify(client, never()).addTorrentUrl(any(), any(), any(), any(), any(), any(), any())
         verify(ownedClient).close()
+    }
+
+    @Test
+    fun `suggestions use the selected server and include matching sibling directories`() = runTest {
+        val ownedClient = mock<QBittorrentClient>()
+        val missing =
+            QBittorrentException(
+                mock<HttpResponse> { on { status } doReturn HttpStatusCode.NotFound },
+                "missing",
+            )
+        client.stub {
+            onBlocking { getVersion() } doReturn Ok("v5.0.2")
+            onBlocking { getDirectoryContent("/media/mo") } doReturn Err(missing)
+            onBlocking { getDirectoryContent("/media/") } doReturn
+                Ok(listOf("/media/Music", "/media/Movies", "/media/movies", "/media/Other"))
+        }
+        val repository =
+            mock<QbitRepository> {
+                onBlocking { forServer(42) } doReturn (client to ownedClient)
+            }
+        val model = viewModel(repository)
+
+        assertEquals(
+            listOf("/media/Movies", "/media/movies"),
+            model.addPathSuggestions(42, "/media/mo").get(),
+        )
+        verify(ownedClient).close()
+        verify(repository, never()).forCurrentClient()
+    }
+
+    @Test
+    fun `empty path suggests server default without changing the add path`() = runTest {
+        val ownedClient = mock<QBittorrentClient>()
+        client.stub { onBlocking { getDefaultSavePath() } doReturn Ok("/downloads") }
+        val repository =
+            mock<QbitRepository> {
+                onBlocking { forServer(42) } doReturn (client to ownedClient)
+            }
+        assertEquals(listOf("/downloads"), viewModel(repository).addPathSuggestions(42, "").get())
+        verify(client, never()).getDirectoryContent(any())
+        verify(ownedClient).close()
+    }
+
+    @Test
+    fun `older server reports unsupported suggestions without browsing`() = runTest {
+        client.stub { onBlocking { getVersion() } doReturn Ok("v4.6.7") }
+        val result = findPathSuggestions(client, "/downloads")
+        assertTrue(result.isErr)
+        result.onErr { assertTrue(it is PathSuggestionsUnsupported) }
+        verify(client, never()).getDirectoryContent(any())
+    }
+
+    @Test
+    fun `windows path suggestions accept server normalized separators`() = runTest {
+        client.stub {
+            onBlocking { getVersion() } doReturn Ok("v5.1.0")
+            onBlocking { getDirectoryContent("C:\\Media\\Mo") } doReturn Ok(emptyList())
+            onBlocking { getDirectoryContent("C:\\Media\\") } doReturn Ok(listOf("C:/Media/Movies"))
+        }
+        assertEquals(listOf("C:/Media/Movies"), findPathSuggestions(client, "C:\\Media\\Mo").get())
+    }
+
+    @Test
+    fun `directory connection failures are surfaced`() = runTest {
+        client.stub {
+            onBlocking { getVersion() } doReturn Ok("v5.1.0")
+            onBlocking { getDirectoryContent("/media/") } doReturn
+                Err(IllegalStateException("offline"))
+        }
+        assertTrue(findPathSuggestions(client, "/media/").isErr)
     }
 }

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -52,11 +54,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
@@ -72,10 +78,12 @@ import dev.yashgarg.qbit.ui.compose.TorrentContentSelectionView
 import dev.yashgarg.qbit.ui.compose.allFileIndices
 import dev.yashgarg.qbit.ui.server.CategoryField
 import dev.yashgarg.qbit.ui.server.FileSelectionUiState
+import dev.yashgarg.qbit.ui.server.PathSuggestionsUnsupported
 import dev.yashgarg.qbit.ui.server.ServerViewModel
 import dev.yashgarg.qbit.ui.torrent.filterContentTree
 import dev.yashgarg.qbit.utils.ClipboardUtil
 import dev.yashgarg.qbit.validation.LinkValidator
+import kotlinx.coroutines.delay
 
 private const val TORRENT_MIMETYPE = "application/x-bittorrent"
 
@@ -278,7 +286,8 @@ fun AddTorrentScreen(
 
     Dialog(
         onDismissRequest = { dismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Scaffold(
             topBar = {
@@ -340,7 +349,7 @@ fun AddTorrentScreen(
                 }
                 return@Scaffold
             }
-            Column(Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(Modifier.fillMaxSize().padding(innerPadding).imePadding()) {
                 if (confirmationError != null) {
                     Text(
                         confirmationError,
@@ -378,6 +387,7 @@ fun AddTorrentScreen(
                 when (selectedTab) {
                     0 ->
                         OptionsTab(
+                            viewModel = viewModel,
                             serverName = selectedServer?.serverName.orEmpty(),
                             servers = servers,
                             selectedServerId = selectedServerId,
@@ -456,6 +466,7 @@ fun AddTorrentScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OptionsTab(
+    viewModel: ServerViewModel,
     serverName: String,
     servers: List<dev.yashgarg.qbit.data.models.ServerConfig>,
     selectedServerId: Int,
@@ -592,16 +603,11 @@ private fun OptionsTab(
                 onCheckedChange = onAutoTmmChange,
             )
             if (!autoTmm) {
-                OutlinedTextField(
+                SavePathField(
+                    viewModel = viewModel,
+                    serverId = selectedServerId,
                     value = savePath,
                     onValueChange = onSavePathChange,
-                    label = { Text(stringResource(CommonR.string.save_path_optional_label)) },
-                    singleLine = true,
-                    keyboardOptions =
-                        androidx.compose.foundation.text.KeyboardOptions(
-                            imeAction = ImeAction.Done,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             FormSwitch(
@@ -609,6 +615,90 @@ private fun OptionsTab(
                 checked = paused,
                 onCheckedChange = onPausedChange,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavePathField(
+    viewModel: ServerViewModel,
+    serverId: Int,
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    var fieldValue by
+        rememberSaveable(serverId, stateSaver = TextFieldValue.Saver) {
+            mutableStateOf(TextFieldValue(value, TextRange(value.length)))
+        }
+    var focused by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var suggestions by remember { mutableStateOf(emptyList<String>()) }
+    var error by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(value) {
+        if (fieldValue.text != value) {
+            fieldValue = TextFieldValue(value, TextRange(value.length))
+        }
+    }
+    LaunchedEffect(serverId, value, focused, expanded) {
+        suggestions = emptyList()
+        error = null
+        if (serverId >= 0 && focused && expanded) {
+            delay(300)
+            viewModel
+                .addPathSuggestions(serverId, value)
+                .onOk { suggestions = it }
+                .onErr {
+                    error =
+                        if (it is PathSuggestionsUnsupported)
+                            CommonR.string.path_suggestions_unsupported
+                        else CommonR.string.path_suggestions_unavailable
+                }
+        }
+    }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded && suggestions.isNotEmpty(),
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = fieldValue,
+            onValueChange = {
+                fieldValue = it
+                onValueChange(it.text)
+                expanded = true
+            },
+            label = { Text(stringResource(CommonR.string.save_path_optional_label)) },
+            supportingText = error?.let { message -> { Text(stringResource(message)) } },
+            singleLine = true,
+            keyboardOptions =
+                androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (it.isFocused) expanded = true
+                    },
+        )
+        ExposedDropdownMenu(
+            expanded = expanded && suggestions.isNotEmpty(),
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 240.dp),
+        ) {
+            suggestions.forEach { suggestion ->
+                DropdownMenuItem(
+                    text = {
+                        Text(suggestion, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    onClick = {
+                        fieldValue = TextFieldValue(suggestion, TextRange(suggestion.length))
+                        onValueChange(suggestion)
+                        expanded = true
+                    },
+                )
+            }
         }
     }
 }

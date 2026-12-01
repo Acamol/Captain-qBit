@@ -415,6 +415,9 @@ constructor(
     suspend fun addServerCategories(serverId: Int): Result<List<String>, Throwable> =
         withAddRepository(serverId) { it.getCategories() }
 
+    suspend fun addPathSuggestions(serverId: Int, path: String): Result<List<String>, Throwable> =
+        withAddRepository(serverId) { target -> findPathSuggestions(target, path) }
+
     /**
      * Records a torrent this app is about to add so the "torrent added" alert skips it. Done before
      * the add request, since the background worker could otherwise poll in between. A no-op unless

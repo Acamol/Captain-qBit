@@ -56,6 +56,16 @@ suspend fun QBittorrentClient.shutdown() {
 suspend fun QBittorrentClient.getDefaultSavePath(): String =
     http.get("${config.baseUrl}/api/v2/app/defaultSavePath").bodyOrThrow()
 
+/** Lists directories on the qBittorrent host (available in qBittorrent 5.0+). */
+@Throws(QBittorrentException::class, CancellationException::class)
+suspend fun QBittorrentClient.getDirectoryContent(path: String): List<String> =
+    http
+        .get("${config.baseUrl}/api/v2/app/getDirectoryContent") {
+            parameter("dirPath", path)
+            parameter("mode", "dirs")
+        }
+        .bodyOrThrow()
+
 /** The response is 1 if alternative speed limits are enabled, 0 otherwise. */
 @Throws(QBittorrentException::class, CancellationException::class)
 suspend fun QBittorrentClient.getSpeedLimitsMode(): Int {
