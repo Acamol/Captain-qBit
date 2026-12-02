@@ -233,5 +233,7 @@ class FakeClientManager(private val version: String = "v4.6.0") : ClientManager 
 
     override suspend fun setActiveServer(id: Int) = Unit
 
+    override suspend fun createClientForServer(id: Int) = checkAndGetClient()
+
     override suspend fun deleteServer(id: Int) = true
 }

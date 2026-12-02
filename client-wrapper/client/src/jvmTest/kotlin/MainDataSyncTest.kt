@@ -76,4 +76,27 @@ class MainDataSyncTest {
         }
         assertEquals(setOf("new"), categories)
     }
+
+    @Test
+    fun `directory browsing requests folders and encodes the server path`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("/api/v2/app/getDirectoryContent", request.url.encodedPath)
+            assertEquals("C:\\Media & TV\\", request.url.parameters["dirPath"])
+            assertEquals("dirs", request.url.parameters["mode"])
+            respond(
+                """["C:/Media & TV/Shows"]""",
+                headers =
+                    headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+            )
+        }
+        val client = QBittorrentClient("http://qbt", httpClient = HttpClient(engine))
+        try {
+            assertEquals(
+                listOf("C:/Media & TV/Shows"),
+                client.getDirectoryContent("C:\\Media & TV\\"),
+            )
+        } finally {
+            client.close()
+        }
+    }
 }
