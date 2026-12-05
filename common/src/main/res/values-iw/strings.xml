@@ -922,4 +922,21 @@
     <string name="card_detail_tracker">עוקבן</string>
     <string name="card_detail_availability">זמינות</string>
     <string name="torrent_card_connected_value">%1$d (%2$d)</string>
+    <string name="add_destination_server">שרת יעד</string>
+    <string name="add_categories_load_failed">לא ניתן לטעון קטגוריות עבור שרת זה.</string>
+    <string name="path_suggestions_unavailable">לא ניתן לטעון הצעות נתיב לתיקיות בשרת.</string>
+    <string name="path_suggestions_unsupported">נדרש qBittorrent מגרסה 5.0 ומעלה לצורך הצעות נתיבים השרת</string>
+    <string name="search_filter_results">סינון תוצאות</string>
+    <string name="search_filter_text_hint">יש להפריד ביטויים עם רווחים; יש להוסיף - בתחילת ביטוי כדי להחריג אותו.</string>
+    <string name="search_filter_search_in">חיפוש ב</string>
+    <string name="search_filter_everywhere">כל מקום</string>
+    <string name="search_filter_names_only">שמות טורנטים בלבד</string>
+    <string name="search_filter_mode_description">אפשרות \'שמות בלבד\' מתאימה את החיפוש המקורי לשמות הטורנטים בלבד.</string>
+    <string name="search_filter_min">מינימום</string>
+    <string name="search_filter_max">מקסימום</string>
+    <string name="search_filter_limit_hint">ניתן להשאיר ריק או להזין 0 כדי לבטל הגבלה.</string>
+    <string name="search_filter_invalid">יש להזין מגבלות תקינות שאינן שליליות; המינימום לא יכול להיות גדול מהמקסימום.</string>
+    <string name="search_filter_reset">איפוס</string>
+    <string name="search_filter_no_results">אין תוצאות עבור סינון זה</string>
+    <string name="search_filter_result_count">מציג %1$d מתוך %2$d תוצאות</string>
 </resources>
