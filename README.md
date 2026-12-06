@@ -94,6 +94,7 @@ If you'd like to help translate the app into your language, contributions are we
 Thanks to the translators:
 
 - Russian — Andrei Stepanov
+- Turkish — Hakan YILMAZ
 
 ## Credits
 
