@@ -3,6 +3,7 @@ package dev.yashgarg.qbit.ui.server
 import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DensitySmall
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
@@ -49,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +73,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -246,6 +250,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     var openHash by
         remember(activeServerId, state.workspaceRevision) { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val showScrollToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 } }
     var focusSearch by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
     LaunchedEffect(hasSelection) {
@@ -711,6 +716,30 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                                 },
                                 onDelete = { t -> deleteTargets = listOf(t.hash) },
                             )
+                    }
+                }
+                AnimatedVisibility(
+                    visible =
+                        showScrollToTop &&
+                            !state.hasError &&
+                            !state.dataLoading &&
+                            !torrents.isNullOrEmpty() &&
+                            WindowInsets.ime.getBottom(LocalDensity.current) == 0,
+                    modifier =
+                        Modifier.align(Alignment.BottomStart)
+                            .padding(
+                                start = 16.dp,
+                                bottom = if (hasSelection) bottomPadding else 16.dp,
+                            ),
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { scope.launch { listState.scrollToItem(0) } },
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowUp,
+                            contentDescription = stringResource(CommonR.string.scroll_to_top),
+                        )
                     }
                 }
             }

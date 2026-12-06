@@ -470,6 +470,7 @@
     <string name="torrent_already_exists">Torrent already exists</string>
     <string name="filters_label">Filters</string>
     <string name="torrents_title">Torrents</string>
+    <string name="scroll_to_top">Back to top</string>
     <string name="status_speed_free_space">↓ %1$s/s  ↑ %2$s/s   %3$s free</string>
     <string name="retry_action">Retry</string>
     <string name="review_certificate_action">Review certificate</string>
