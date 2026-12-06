@@ -939,4 +939,5 @@
     <string name="search_filter_reset">איפוס</string>
     <string name="search_filter_no_results">אין תוצאות עבור סינון זה</string>
     <string name="search_filter_result_count">מציג %1$d מתוך %2$d תוצאות</string>
+    <string name="scroll_to_top">חזרה לראש הרשימה</string>
 </resources>
