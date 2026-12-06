@@ -106,7 +106,7 @@
     <string name="set_tags">שיוך תגיות</string>
     <string name="automatic_management">ניהול אוטומטי</string>
     <string name="force_start">אילוץ התחלה</string>
-    <string name="sequential_download">הורדה בסידרתיות</string>
+    <string name="sequential_download">הורדה לפי הסדר</string>
     <string name="download_first_last_pieces">הורדת החתיכה הראשונה והאחרונה</string>
     <string name="menu_download_limit">מגבלת מהירות…</string>
     <string name="menu_upload_limit">מגבלת העלאה…</string>
@@ -117,7 +117,7 @@
     <string name="leave_empty_for_unlimited">להשאיר ריק כדי לא להגביל</string>
     <string name="confirm_delete_torrent_title">למחוק את הטורנט?</string>
     <string name="also_delete_files_on_disk">מחק גם קבצים על הדיסק</string>
-    <string name="move_to_top">העברה לראש העמוד</string>
+    <string name="move_to_top">העברה לראש התור</string>
     <string name="move_up">העברה למעלה</string>
     <string name="move_down">העברה למטה</string>
     <string name="move_to_bottom">העברה לתחתית</string>
@@ -300,7 +300,7 @@
     <string name="episode_filter_supporting_text">פורמט: 1x01;1x02-03;1x05- (עונה x פרק, טווחים מותרים); שדה ריק מתאים לכל פרק</string>
     <string name="not_now_action">לא כעת</string>
     <string name="press_back_again_to_exit">יש ללחוץ חזרה שוב כדי לצאת</string>
-    <string name="backup_passphrase_title">סיסמת שחזור</string>
+    <string name="backup_passphrase_title">סיסמת הגיבוי</string>
     <string name="crash_report_dialog_title">Captain qBit קרסה בפעם האחרונה</string>
     <string name="crash_report_saved_locally">נשמר על מכשיר זה בלבד — כלום לא נשלח אוטומטית.</string>
     <string name="copy_action">העתקה</string>
@@ -372,7 +372,7 @@
     <string name="content_layout_label">סידור תוכן</string>
     <string name="automatic_torrent_management_label">ניהול טורנטים אוטומטי</string>
     <string name="server_logs_title">יומן שרת</string>
-    <string name="status_load_logs_failure">נכשל לטעון את יומן השרת</string>
+    <string name="status_load_logs_failure">טעינת יומן השרת נכשלה</string>
     <string name="search_log_messages_placeholder">חיפוש הודעות יומן</string>
     <string name="no_log_entries">אין רשומות יומן</string>
     <string name="copied_log_line">שורת יומן הועתקה</string>
@@ -396,7 +396,7 @@
     <string name="status_notification_label">התראת מצב</string>
     <string name="status_notification_subtitle">התראה מתמשכת שמראה את מהירויות ההעברה הנוכחיות</string>
     <string name="notify_on_complete_label">התראה בסיום הורדה</string>
-    <string name="notify_on_complete_subtitle">התראה כאשר טורנט מסתיים להוריד</string>
+    <string name="notify_on_complete_subtitle">התראה כשהורדת הטורנט מסתיימת</string>
     <string name="notify_on_checked_label">התראה בסיום בדיקה</string>
     <string name="notify_on_checked_subtitle">התראה כאשר טורנט מסתיים להיבדק מחדש</string>
     <string name="notify_on_new_rss_label">התראה על מאמרי RSS חדשים</string>
@@ -457,8 +457,8 @@
     <string name="notifications_blocked_title">התראות חסומות</string>
     <string name="notifications_blocked_message">המתגים האלה לא יראו כלום עד שההתראות יופעלו מחדש לאפליקציה הזו בהגדרות המערכת.</string>
     <string name="open_settings_action">פתיחת הגדרות</string>
-    <string name="folder_path_title">מסלול תיקייה</string>
-    <string name="file_path_title">מסלול קובץ</string>
+    <string name="folder_path_title">נתיב תיקייה</string>
+    <string name="file_path_title">נתיב קובץ</string>
     <string name="rename_folder_title">שינוי שם התיקייה</string>
     <string name="rename_file_title">שינוי שם הקובץ</string>
     <string name="no_content_found">לא נמצא תוכן</string>
@@ -471,7 +471,7 @@
     <string name="peer_relevance_label">רלוונטיות</string>
     <string name="peer_flags_label">דגלים</string>
     <string name="peer_files_label">קבצים</string>
-    <string name="ban_peer_action">החרמת עמית</string>
+    <string name="ban_peer_action">חסימת עמית</string>
     <string name="dismiss_action">התעלם</string>
     <string name="private_torrent_trackers_fixed_message">טורנט פרטי — העוקבנים קבועים על ידי הטורנט ולא ניתן לשנותם.</string>
     <string name="add_tracker_action">הוספת עוקבן</string>
@@ -860,7 +860,7 @@
     <string name="details_session_value">בהפעלה זו: %1$s</string>
     <string name="details_average_download">הורדה ממוצעת</string>
     <string name="details_average_upload">העלאה ממוצעת</string>
-    <string name="tracker_address_label">כתובת עוקב</string>
+    <string name="tracker_address_label">כתובת העוקבן</string>
     <string name="status_load_torrent_details_failure">לא ניתן לטעון את פרטי הטורנט</string>
     <string name="clear_selection_action">ניקוי הבחירה</string>
     <plurals name="selected_torrents_count">
@@ -925,13 +925,13 @@
     <string name="add_destination_server">שרת יעד</string>
     <string name="add_categories_load_failed">לא ניתן לטעון קטגוריות עבור שרת זה.</string>
     <string name="path_suggestions_unavailable">לא ניתן לטעון הצעות נתיב לתיקיות בשרת.</string>
-    <string name="path_suggestions_unsupported">נדרש qBittorrent מגרסה 5.0 ומעלה לצורך הצעות נתיבים השרת</string>
+    <string name="path_suggestions_unsupported">הצעות נתיבים דורשות qBittorrent בגרסה 5.0 ומעלה.</string>
     <string name="search_filter_results">סינון תוצאות</string>
     <string name="search_filter_text_hint">יש להפריד ביטויים עם רווחים; יש להוסיף - בתחילת ביטוי כדי להחריג אותו.</string>
     <string name="search_filter_search_in">חיפוש ב</string>
     <string name="search_filter_everywhere">כל מקום</string>
     <string name="search_filter_names_only">שמות טורנטים בלבד</string>
-    <string name="search_filter_mode_description">אפשרות \'שמות בלבד\' מתאימה את החיפוש המקורי לשמות הטורנטים בלבד.</string>
+    <string name="search_filter_mode_description">האפשרות ״שמות בלבד״ מחפשת את מונחי החיפוש המקורי בשמות הטורנטים בלבד.</string>
     <string name="search_filter_min">מינימום</string>
     <string name="search_filter_max">מקסימום</string>
     <string name="search_filter_limit_hint">ניתן להשאיר ריק או להזין 0 כדי לבטל הגבלה.</string>
