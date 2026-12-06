@@ -939,4 +939,21 @@
     <string name="card_detail_tracker">Трекер</string>
     <string name="card_detail_availability">Доступность</string>
     <string name="torrent_card_connected_value">%1$d (%2$d)</string>
+    <string name="add_destination_server">Сервер назначения</string>
+    <string name="add_categories_load_failed">Не удалось загрузить категории для этого сервера.</string>
+    <string name="path_suggestions_unavailable">Не удалось загрузить подсказки путей.</string>
+    <string name="path_suggestions_unsupported">Подсказки путей требуют qBittorrent 5.0 или новее.</string>
+    <string name="search_filter_results">Фильтр результатов</string>
+    <string name="search_filter_text_hint">Разделяйте термины пробелами; поставьте - перед термином, чтобы исключить его.</string>
+    <string name="search_filter_search_in">Искать в</string>
+    <string name="search_filter_everywhere">Везде</string>
+    <string name="search_filter_names_only">Только в названиях торрентов</string>
+    <string name="search_filter_mode_description">Режим «Только названия» сопоставляет исходный запрос с названиями торрентов.</string>
+    <string name="search_filter_min">Минимум</string>
+    <string name="search_filter_max">Максимум</string>
+    <string name="search_filter_limit_hint">Оставьте ограничения пустыми или введите 0, чтобы не ограничивать.</string>
+    <string name="search_filter_invalid">Введите корректные неотрицательные ограничения; минимум не должен превышать максимум.</string>
+    <string name="search_filter_reset">Сбросить</string>
+    <string name="search_filter_no_results">Нет результатов, соответствующих фильтрам</string>
+    <string name="search_filter_result_count">Показано %1$d из %2$d результатов</string>
 </resources>
