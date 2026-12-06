@@ -803,6 +803,7 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_hebrew" translatable="false">עברית</string>
     <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_turkish" translatable="false">Türkçe</string>
 
     <!-- ViewModel status messages -->
     <string name="status_add_torrent_url_success">Successfully added torrent</string>

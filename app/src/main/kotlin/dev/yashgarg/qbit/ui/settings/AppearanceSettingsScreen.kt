@@ -49,6 +49,7 @@ private val LANGUAGE_OPTIONS =
         "en" to CommonR.string.language_english,
         "he" to CommonR.string.language_hebrew,
         "ru" to CommonR.string.language_russian,
+        "tr" to CommonR.string.language_turkish,
     )
 
 @Composable
