@@ -956,4 +956,5 @@
     <string name="search_filter_reset">Сбросить</string>
     <string name="search_filter_no_results">Нет результатов, соответствующих фильтрам</string>
     <string name="search_filter_result_count">Показано %1$d из %2$d результатов</string>
+    <string name="scroll_to_top">Возврат наверх</string>
 </resources>
