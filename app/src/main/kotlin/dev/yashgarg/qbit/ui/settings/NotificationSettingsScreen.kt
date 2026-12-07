@@ -68,6 +68,7 @@ fun NotificationSettingsScreen(
 ) {
     val context = LocalContext.current
     val statusNotif by viewModel.statusNotification.collectAsStateWithLifecycle()
+    val showAltSpeed by viewModel.showAltSpeedInStatusNotification.collectAsStateWithLifecycle()
     val notifyComplete by viewModel.notifyOnComplete.collectAsStateWithLifecycle()
     val notifyChecked by viewModel.notifyOnChecked.collectAsStateWithLifecycle()
     val notifyAdded by viewModel.notifyOnAdded.collectAsStateWithLifecycle()
@@ -141,6 +142,13 @@ fun NotificationSettingsScreen(
             applyNotificationPrefs(it, notifyComplete, notifyChecked, notifyAdded, notifyRssUpdates)
         }
         if (statusNotif) {
+            SwitchRow(
+                stringResource(CommonR.string.notification_alt_speed_label),
+                showAltSpeed,
+                subtitle = stringResource(CommonR.string.notification_alt_speed_subtitle),
+                enabled = !notificationsBlocked,
+                onChange = viewModel::setShowAltSpeedInStatusNotification,
+            )
             ClickableRow(
                 title = stringResource(CommonR.string.notification_refresh_interval_label),
                 subtitle = intervalLabel(statusRefreshIntervalMs),

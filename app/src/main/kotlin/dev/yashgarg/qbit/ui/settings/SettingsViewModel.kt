@@ -393,6 +393,11 @@ constructor(
             .map { it.statusNotification }
             .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    val showAltSpeedInStatusNotification: StateFlow<Boolean> =
+        prefsStore.data
+            .map { it.showAltSpeedInStatusNotification }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     val notifyOnComplete: StateFlow<Boolean> =
         prefsStore.data
             .map { it.notifyOnComplete }
@@ -479,6 +484,12 @@ constructor(
 
     fun setStatusNotification(enabled: Boolean) {
         viewModelScope.launch { prefsStore.updateData { it.copy(statusNotification = enabled) } }
+    }
+
+    fun setShowAltSpeedInStatusNotification(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsStore.updateData { it.copy(showAltSpeedInStatusNotification = enabled) }
+        }
     }
 
     fun setNotifyOnComplete(enabled: Boolean) {

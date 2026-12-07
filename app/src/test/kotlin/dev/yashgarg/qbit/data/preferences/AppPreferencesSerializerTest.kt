@@ -47,6 +47,7 @@ class AppPreferencesSerializerTest {
         assertEquals(5_000L, prefs.syncIntervalMs)
         assertEquals(true, prefs.compactTorrentList)
         assertEquals(true, prefs.showServerOverview)
+        assertEquals(true, prefs.showAltSpeedInStatusNotification)
         assertEquals(setOf("CATEGORY", "TAGS", "REMAINING", "ETA"), prefs.torrentCardDetails)
     }
 
@@ -77,6 +78,7 @@ class AppPreferencesSerializerTest {
                 themeMode = 2,
                 compactTorrentList = false,
                 showServerOverview = false,
+                showAltSpeedInStatusNotification = false,
                 torrentCardDetails = setOf("RATIO", "TRACKER"),
             )
 

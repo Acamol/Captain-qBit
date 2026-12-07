@@ -4,7 +4,7 @@
 
 ### Quick Settings tile
 
-- [ ] Add a Quick Settings tile that toggles alternative speed limits on the selected server, with
+- [x] Add a Quick Settings tile that toggles alternative speed limits on the selected server, with
   the tile state reflecting the current mode.
 
 ### Share to Captain qBit

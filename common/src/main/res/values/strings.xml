@@ -527,6 +527,8 @@
         Set the server-wide download and upload speed limits
     </string>
     <string name="alternate_speed_limits_label">Alternate speed limits</string>
+    <string name="quick_settings_speed_limits_on">On</string>
+    <string name="quick_settings_speed_limits_off">Off</string>
     <string name="alternate_speed_limits_subtitle">
         Set the limits used while \"use alternate speed limits\" is on
     </string>
@@ -642,6 +644,9 @@
     </string>
     <string name="notifications_section_title">Notifications</string>
     <string name="status_notification_label">Status notification</string>
+    <string name="notification_alt_speed_label">Show alternate speed limits</string>
+    <string name="notification_alt_speed_subtitle">Indicate when alternate speed limits are active in the status notification</string>
+    <string name="notification_alt_speed_active">Alt speed enabled</string>
     <string name="status_notification_subtitle">
         Ongoing notification showing current transfer speeds
     </string>
