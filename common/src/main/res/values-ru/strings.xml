@@ -957,4 +957,9 @@
     <string name="search_filter_no_results">Нет результатов, соответствующих фильтрам</string>
     <string name="search_filter_result_count">Показано %1$d из %2$d результатов</string>
     <string name="scroll_to_top">Возврат наверх</string>
+    <string name="quick_settings_speed_limits_on">Вкл.</string>
+    <string name="quick_settings_speed_limits_off">Выкл.</string>
+    <string name="notification_alt_speed_label">Показывать альтернативные ограничения скорости</string>
+    <string name="notification_alt_speed_subtitle">Указывать в уведомлении о состоянии, когда активны альтернативные ограничения скорости</string>
+    <string name="notification_alt_speed_active">Альтернативная скорость включена</string>
 </resources>
