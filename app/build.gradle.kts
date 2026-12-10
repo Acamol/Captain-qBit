@@ -213,6 +213,16 @@ androidComponents {
 // Derived from versionName so the APK filename can't drift from the version the app reports.
 base.archivesName.set("dev.acamol.qbit-${android.defaultConfig.versionName}-$commitHash")
 
+// Hilt's aggregating javac task bundles a kotlin-metadata-jvm that can lag behind the
+// Kotlin compiler; pin it to the compiler version so newer metadata can be read.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name == "kotlin-metadata-jvm") {
+            useVersion(libs.versions.kotlin.get())
+        }
+    }
+}
+
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
