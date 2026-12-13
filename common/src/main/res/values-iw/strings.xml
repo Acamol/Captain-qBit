@@ -940,4 +940,9 @@
     <string name="search_filter_no_results">אין תוצאות עבור סינון זה</string>
     <string name="search_filter_result_count">מציג %1$d מתוך %2$d תוצאות</string>
     <string name="scroll_to_top">חזרה לראש הרשימה</string>
+    <string name="quick_settings_speed_limits_on">מופעל</string>
+    <string name="quick_settings_speed_limits_off">כבוי</string>
+    <string name="notification_alt_speed_label">הצגת מגבלות מהירויות חלופיות</string>
+    <string name="notification_alt_speed_subtitle">הצגת חיווי בהתראת המצב כאשר מגבלות המהירות החלופיות פעילות</string>
+    <string name="notification_alt_speed_active">מהירויות חלופיות פועלות</string>
 </resources>
