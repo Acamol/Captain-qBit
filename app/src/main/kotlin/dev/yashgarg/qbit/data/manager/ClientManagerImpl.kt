@@ -95,6 +95,36 @@ constructor(
         }
     }
 
+    override suspend fun createClientForServer(id: Int): QBittorrentClient? =
+        withContext(Dispatchers.IO) {
+            val config = configDao.getConfigById(id) ?: return@withContext null
+            createClient(config, prefsStore.data.first().syncIntervalMs)
+        }
+
+    private fun createClient(config: ServerConfig, interval: Long): QBittorrentClient {
+        val port = if (config.port != null) ":${config.port}" else ""
+        val path = config.path ?: ""
+        val basicAuth =
+            if (
+                !config.basicAuthUsername.isNullOrEmpty() &&
+                    !config.basicAuthPassword.isNullOrEmpty()
+            ) {
+                config.basicAuthUsername to
+                    (CryptoManager.decrypt(config.basicAuthPassword) ?: config.basicAuthPassword)
+            } else null
+        val pinnedCertificateDer =
+            config.pinnedCertificate?.let { Base64.decode(it, Base64.NO_WRAP) }
+        return QBittorrentClient(
+            "${config.connectionType.toString().lowercase()}://${config.baseUrl}$port$path",
+            config.username,
+            CryptoManager.decrypt(config.password) ?: config.password,
+            apiKey = CryptoManager.decrypt(config.apiKey),
+            syncInterval = interval.milliseconds,
+            httpClient = ClientManager.httpClient(basicAuth, pinnedCertificateDer),
+            dispatcher = Dispatchers.Default,
+        )
+    }
+
     private suspend fun install(settings: ClientSettings): QBittorrentClient? {
         val changed = installedSettings != settings
         if (!changed && (client != null || settings.config == null)) return client
@@ -106,30 +136,7 @@ constructor(
             if (config == null) null
             else
                 runSuspendCatching {
-                    val port = if (config.port != null) ":${config.port}" else ""
-                    val path = config.path ?: ""
-
-                    val basicAuth =
-                        if (
-                            !config.basicAuthUsername.isNullOrEmpty() &&
-                                !config.basicAuthPassword.isNullOrEmpty()
-                        ) {
-                            config.basicAuthUsername to
-                                (CryptoManager.decrypt(config.basicAuthPassword)
-                                    ?: config.basicAuthPassword)
-                        } else null
-                    val pinnedCertificateDer =
-                        config.pinnedCertificate?.let { Base64.decode(it, Base64.NO_WRAP) }
-
-                    QBittorrentClient(
-                        "${config.connectionType.toString().lowercase()}://${config.baseUrl}$port$path",
-                        config.username,
-                        CryptoManager.decrypt(config.password) ?: config.password,
-                        apiKey = CryptoManager.decrypt(config.apiKey),
-                        syncInterval = settings.interval.milliseconds,
-                        httpClient = ClientManager.httpClient(basicAuth, pinnedCertificateDer),
-                        dispatcher = Dispatchers.Default,
-                    )
+                    createClient(config, settings.interval)
                 }
                     .onErr { Log.e(this::class.simpleName, it.toString()) }
                     .get()

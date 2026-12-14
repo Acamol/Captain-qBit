@@ -1,0 +1,7 @@
+Switch alternate speed limits from a Quick Settings tile and optionally show when they are active in the status notification.
+
+Filter search results and quickly return to the top of the torrent list.
+
+Choose the destination server when adding a torrent, and get suggestions for the save path. The server overview now shows the server name.
+
+Turkish is now available in the language picker. Hebrew and Russian translations have also been updated.

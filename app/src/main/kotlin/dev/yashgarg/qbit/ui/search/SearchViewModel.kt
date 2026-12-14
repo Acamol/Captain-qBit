@@ -91,6 +91,10 @@ constructor(
 
     fun setSort(sort: SearchSort) = _uiState.update { it.copy(sort = sort) }
 
+    fun setResultFilter(filter: SearchResultFilter) = _uiState.update {
+        it.copy(resultFilter = filter)
+    }
+
     fun selectPlugin(name: String?) = _uiState.update {
         it.copy(selectedPlugin = name, category = SearchState.CATEGORY_ALL)
     }
@@ -108,7 +112,13 @@ constructor(
             jobId?.let { discard(it) }
             jobId = null
             _uiState.update {
-                it.copy(phase = SearchPhase.RUNNING, results = emptyList(), error = null)
+                it.copy(
+                    phase = SearchPhase.RUNNING,
+                    results = emptyList(),
+                    error = null,
+                    searchQuery = pattern,
+                    resultFilter = SearchResultFilter(namesOnly = it.resultFilter.namesOnly),
+                )
             }
             val plugins = state.selectedPlugin?.let(::listOf) ?: listOf(SEARCH_PLUGINS_ENABLED)
             // The server may create the job even if this is cancelled mid-request, so the response

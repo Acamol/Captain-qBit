@@ -27,6 +27,9 @@ interface ClientManager {
 
     suspend fun checkAndGetClient(): QBittorrentClient?
 
+    /** Creates an independently owned client for a specific saved server. */
+    suspend fun createClientForServer(id: Int): QBittorrentClient?
+
     /** Persist the active server id; the client is rebuilt for it on the next request. */
     suspend fun setActiveServer(id: Int)
 

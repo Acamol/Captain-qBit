@@ -90,6 +90,9 @@ fun RssArticlesScreen(
     var query by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) { viewModel.status.collect { snackbarHostState.showSnackbar(it) } }
+    LaunchedEffect(serverViewModel) {
+        serverViewModel.status.collect { snackbarHostState.showSnackbar(it) }
+    }
 
     Scaffold(
         topBar = {
@@ -286,7 +289,6 @@ fun RssArticlesScreen(
     pendingAdd?.let { pending ->
         AddTorrentScreen(
             viewModel = serverViewModel,
-            availableCategories = uiState.availableCategories,
             defaultAutoTmm = addTorrentPrefs.addTorrentAutoTmm,
             defaultPaused = addTorrentPrefs.addTorrentPaused,
             defaultCategory = addTorrentPrefs.addTorrentCategory,

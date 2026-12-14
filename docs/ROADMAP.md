@@ -4,7 +4,7 @@
 
 ### Quick Settings tile
 
-- [ ] Add a Quick Settings tile that toggles alternative speed limits on the selected server, with
+- [x] Add a Quick Settings tile that toggles alternative speed limits on the selected server, with
   the tile state reflecting the current mode.
 
 ### Share to Captain qBit
@@ -14,15 +14,9 @@
 
 ## Maintainability
 
-### Review replacing Bonsai
+### Fork Bonsai
 
-- [ ] Evaluate actively maintained Compose tree-view components or platform-supported alternatives
-  so the app does not need to maintain its local `:bonsai-core` implementation.
-
-The review must cover torrent files, file selection when adding a torrent, and the RSS feed tree.
-Compare maintenance activity, licensing, Compose and Material 3 Expressive compatibility,
-accessibility, RTL and large-text support, and performance with large trees.
-
-Any replacement must preserve folder expansion, search/filter behavior, whole-subtree checkbox
-selection, and RSS drag-and-drop/move behavior. Record the recommendation and migration cost before
-replacing Bonsai. If no suitable maintained alternative exists, document the gaps and tradeoffs.
+- [ ] Move the modified `:bonsai-core` implementation to a public fork of Bonsai and consume a
+  pinned release instead. Evaluate Maven Central, JitPack, and building a pinned source checkout;
+  verify the chosen approach works with CI and F-Droid before removing the local module. Preserve
+  existing behavior and the upstream MIT license notice.

@@ -30,12 +30,38 @@ import qbittorrent.models.TorrentTracker
 internal class MetadataStopUnsupported : IllegalStateException()
 
 class QbitRepository
-private constructor(private val resolveClient: suspend () -> QBittorrentClient?) {
-    @Inject constructor(clientManager: ClientManager) : this(clientManager::checkAndGetClient)
+private constructor(
+    private val resolveClient: suspend () -> QBittorrentClient?,
+    private val manager: ClientManager? = null,
+) {
+    @Inject
+    constructor(
+        clientManager: ClientManager,
+    ) : this(clientManager::checkAndGetClient, clientManager)
 
     /** List actions and observers must use the same client that supplied the displayed hashes. */
     internal suspend fun forCurrentClient(): QbitRepository? =
-        resolveClient()?.let { current -> QbitRepository { current } }
+        resolveClient()?.let { current -> QbitRepository({ current }) }
+
+    internal suspend fun forServer(id: Int): Pair<QbitRepository, QBittorrentClient> {
+        val client =
+            manager?.createClientForServer(id)
+                ?: throw IllegalStateException("Selected server is no longer available")
+        return QbitRepository({ client }) to client
+    }
+
+    internal suspend fun getCategories(): Result<List<String>, Throwable> = runSuspendCatching {
+        client().getCategories().map { it.name }.sorted()
+    }
+
+    internal suspend fun getDefaultSavePath(): Result<String, Throwable> = runSuspendCatching {
+        client().getDefaultSavePath()
+    }
+
+    internal suspend fun getDirectoryContent(path: String): Result<List<String>, Throwable> =
+        runSuspendCatching {
+            client().getDirectoryContent(path)
+        }
 
     private suspend fun client(): QBittorrentClient =
         resolveClient() ?: throw IllegalStateException("No active qBittorrent client")

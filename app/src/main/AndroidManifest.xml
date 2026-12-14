@@ -182,6 +182,17 @@
             android:name=".notifications.EventNotificationDismissReceiver"
             android:exported="false" />
 
+        <service
+            android:name=".tile.SpeedLimitsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_widget_speed"
+            android:label="@string/alternate_speed_limits_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- WorkManager's foreground service needs a type declared on Android 14+. specialUse
              (Android 14+) because the user-enabled status/event monitoring runs indefinitely,
              which dataSync no longer allows (Android 15 kills dataSync services after 6h). -->

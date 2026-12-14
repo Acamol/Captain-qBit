@@ -15,6 +15,25 @@ import org.junit.Test
 class PrefGroupTest {
 
     @Test
+    fun `alternate speed indicator is included only in notification backups`() {
+        val prefs = AppPreferences(showAltSpeedInStatusNotification = false)
+        val snapshot = prefs.extractGroups(setOf(PrefGroup.NOTIFICATIONS))
+        assertFalse(
+            AppPreferences()
+                .overlayGroup(PrefGroup.NOTIFICATIONS, snapshot)
+                .showAltSpeedInStatusNotification,
+        )
+        assertTrue(
+            prefs.extractGroups(setOf(PrefGroup.APPEARANCE)).showAltSpeedInStatusNotification,
+        )
+        assertFalse(
+            prefs
+                .overlayGroup(PrefGroup.APPEARANCE, AppPreferences())
+                .showAltSpeedInStatusNotification,
+        )
+    }
+
+    @Test
     fun `torrent density belongs to appearance and survives restoring that group`() {
         val comfortable =
             AppPreferences(

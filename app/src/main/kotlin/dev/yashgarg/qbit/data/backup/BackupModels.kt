@@ -107,6 +107,7 @@ fun AppPreferences.overlayGroup(group: PrefGroup, src: AppPreferences): AppPrefe
         PrefGroup.NOTIFICATIONS ->
             copy(
                 statusNotification = src.statusNotification,
+                showAltSpeedInStatusNotification = src.showAltSpeedInStatusNotification,
                 notifyOnComplete = src.notifyOnComplete,
                 notifyOnChecked = src.notifyOnChecked,
                 notifyOnAdded = src.notifyOnAdded,

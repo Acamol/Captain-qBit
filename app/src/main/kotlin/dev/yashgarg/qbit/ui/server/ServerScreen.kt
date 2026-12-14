@@ -3,6 +3,7 @@ package dev.yashgarg.qbit.ui.server
 import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DensitySmall
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Storage
@@ -49,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +73,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -102,7 +106,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.michaelbull.result.onErr
@@ -118,7 +121,6 @@ import dev.yashgarg.qbit.ui.dialogs.AddTorrentScreen
 import dev.yashgarg.qbit.ui.navigation.AppNavigator
 import dev.yashgarg.qbit.ui.navigation.NavCommand
 import dev.yashgarg.qbit.ui.navigation.NoWindowInsets
-import dev.yashgarg.qbit.utils.TorrentHashUtil
 import dev.yashgarg.qbit.utils.friendlyMessage
 import dev.yashgarg.qbit.utils.hasExpired
 import dev.yashgarg.qbit.utils.isNotYetValid
@@ -129,7 +131,6 @@ import dev.yashgarg.qbit.utils.toHumanReadable
 import dev.yashgarg.qbit.utils.validFromText
 import dev.yashgarg.qbit.utils.validUntilText
 import dev.yashgarg.qbit.validation.LinkValidator
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -137,7 +138,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -151,7 +151,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
-    val torrentAlreadyExistsMessage = stringResource(CommonR.string.torrent_already_exists)
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val torrents by viewModel.sortedTorrents.collectAsStateWithLifecycle()
@@ -251,6 +250,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     var openHash by
         remember(activeServerId, state.workspaceRevision) { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val showScrollToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 } }
     var focusSearch by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
     LaunchedEffect(hasSelection) {
@@ -279,27 +279,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
         val isLink = linkValidator.isValid(uri)
         val isFile = uri.startsWith("content://") || uri.startsWith("file://")
         if (!isLink && !isFile) return
-        scope.launch {
-            val incomingHash =
-                if (isLink) TorrentHashUtil.infoHashFromMagnet(uri)
-                else
-                    withContext(Dispatchers.IO) {
-                        runCatching {
-                                context.contentResolver.openInputStream(uri.toUri())?.use {
-                                    it.readBytes()
-                                }
-                            }
-                            .getOrNull()
-                            ?.let(TorrentHashUtil::infoHashFromTorrent)
-                    }
-            val existing = viewModel.uiState.value.data?.torrents?.keys.orEmpty()
-            if (incomingHash != null && existing.contains(incomingHash)) {
-                Toast.makeText(context, torrentAlreadyExistsMessage, Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-            if (isLink) openTorrentDialog(prefillUrl = uri)
-            else openTorrentDialog(prefillFileUri = uri)
-        }
+        if (isLink) openTorrentDialog(prefillUrl = uri) else openTorrentDialog(prefillFileUri = uri)
     }
 
     // Torrent-file/magnet VIEW intents (cold start or already-running), handed off by MainActivity
@@ -364,23 +344,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (hasSelection) {
-                                Text(
-                                    state.serverName.orEmpty(),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            } else {
-                                ServerPickerDropdown(
-                                    name = state.serverName,
-                                    servers = servers,
-                                    activeServerId = activeServerId,
-                                    onSelect = viewModel::switchServer,
-                                    appNavigator = appNavigator,
-                                    textStyle = MaterialTheme.typography.labelMedium,
-                                )
-                            }
                         }
                     },
                     navigationIcon = {
@@ -556,6 +519,7 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                                     serverState != null
                             ) {
                                 ServerTransferSummary(
+                                    serverName = state.serverName,
                                     downloadSpeed = serverState.dlInfoSpeed,
                                     uploadSpeed = serverState.upInfoSpeed,
                                     freeSpace = serverState.freeSpace,
@@ -754,6 +718,30 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
                             )
                     }
                 }
+                AnimatedVisibility(
+                    visible =
+                        showScrollToTop &&
+                            !state.hasError &&
+                            !state.dataLoading &&
+                            !torrents.isNullOrEmpty() &&
+                            WindowInsets.ime.getBottom(LocalDensity.current) == 0,
+                    modifier =
+                        Modifier.align(Alignment.BottomStart)
+                            .padding(
+                                start = 16.dp,
+                                bottom = if (hasSelection) bottomPadding else 16.dp,
+                            ),
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { scope.launch { listState.scrollToItem(0) } },
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowUp,
+                            contentDescription = stringResource(CommonR.string.scroll_to_top),
+                        )
+                    }
+                }
             }
         }
     }
@@ -923,7 +911,6 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
         val prefs by viewModel.addTorrentPrefs.collectAsStateWithLifecycle()
         AddTorrentScreen(
             viewModel = viewModel,
-            availableCategories = state.availableCategories,
             defaultAutoTmm = prefs.addTorrentAutoTmm,
             defaultPaused = prefs.addTorrentPaused,
             defaultCategory = prefs.addTorrentCategory,
@@ -1036,6 +1023,7 @@ private fun FilterChips(state: ServerScreenState, viewModel: ServerViewModel) {
 
 @Composable
 private fun ServerTransferSummary(
+    serverName: String?,
     downloadSpeed: Long,
     uploadSpeed: Long,
     freeSpace: Long,
@@ -1056,8 +1044,20 @@ private fun ServerTransferSummary(
                     stringResource(CommonR.string.server_overview_action),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
                 )
+                if (!serverName.isNullOrBlank()) {
+                    Text(
+                        serverName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 12.dp, end = 8.dp),
+                        textAlign = TextAlign.End,
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,

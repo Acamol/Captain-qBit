@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Action
 import androidx.datastore.core.DataStore
@@ -143,10 +144,25 @@ constructor(
                 if (now - lastStatusFetch >= prefs.statusRefreshIntervalMs) {
                     try {
                         val info = client.getGlobalTransferInfo()
-                        if (StatusWidgetUpdater.hasWidgets(applicationContext)) {
+                        val hasWidgets = StatusWidgetUpdater.hasWidgets(applicationContext)
+                        val slow =
+                            hasWidgets && now - lastWidgetCountsFetch >= WIDGET_COUNTS_INTERVAL_MS
+                        val altSpeed =
+                            if (prefs.showAltSpeedInStatusNotification || slow) {
+                                readAlternativeSpeedMode(
+                                    read = { client.getSpeedLimitsMode() },
+                                    onError = {
+                                        Log.w(
+                                            "StatusWorker",
+                                            "Failed to read speed limits mode",
+                                            it,
+                                        )
+                                    },
+                                )
+                            } else null
+                        if (hasWidgets) {
                             // Speeds ride along with every status tick for free; the torrent list
                             // behind the counts (and the alt-speed mode) is fetched far less often.
-                            val slow = now - lastWidgetCountsFetch >= WIDGET_COUNTS_INTERVAL_MS
                             if (slow) lastWidgetCountsFetch = now
                             StatusWidgetUpdater.showTransfer(
                                 applicationContext,
@@ -155,17 +171,25 @@ constructor(
                                 counts =
                                     if (slow) StatusWidgetState.countsOf(client.getTorrents())
                                     else null,
-                                altSpeedLimits =
-                                    if (slow) client.getSpeedLimitsMode() == 1 else null,
+                                altSpeedLimits = if (slow) altSpeed else null,
                             )
                         }
                         setForeground(
                             createForegroundInfo(
                                 localized.getString(CommonR.string.status_server_connected),
-                                localized.getString(
-                                    CommonR.string.status_dl_ul_speed,
-                                    info.dlInfoSpeed.toHumanReadable(),
-                                    info.upInfoSpeed.toHumanReadable(),
+                                statusNotificationText(
+                                    speeds =
+                                        localized.getString(
+                                            CommonR.string.status_dl_ul_speed,
+                                            info.dlInfoSpeed.toHumanReadable(),
+                                            info.upInfoSpeed.toHumanReadable(),
+                                        ),
+                                    indicatorEnabled = prefs.showAltSpeedInStatusNotification,
+                                    altSpeed = altSpeed,
+                                    indicator =
+                                        localized.getString(
+                                            CommonR.string.notification_alt_speed_active,
+                                        ),
                                 ),
                                 serverName = serverName(prefs),
                             ),

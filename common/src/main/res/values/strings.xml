@@ -470,6 +470,7 @@
     <string name="torrent_already_exists">Torrent already exists</string>
     <string name="filters_label">Filters</string>
     <string name="torrents_title">Torrents</string>
+    <string name="scroll_to_top">Back to top</string>
     <string name="status_speed_free_space">↓ %1$s/s  ↑ %2$s/s   %3$s free</string>
     <string name="retry_action">Retry</string>
     <string name="review_certificate_action">Review certificate</string>
@@ -526,6 +527,8 @@
         Set the server-wide download and upload speed limits
     </string>
     <string name="alternate_speed_limits_label">Alternate speed limits</string>
+    <string name="quick_settings_speed_limits_on">On</string>
+    <string name="quick_settings_speed_limits_off">Off</string>
     <string name="alternate_speed_limits_subtitle">
         Set the limits used while \"use alternate speed limits\" is on
     </string>
@@ -641,6 +644,9 @@
     </string>
     <string name="notifications_section_title">Notifications</string>
     <string name="status_notification_label">Status notification</string>
+    <string name="notification_alt_speed_label">Show alternate speed limits</string>
+    <string name="notification_alt_speed_subtitle">Indicate when alternate speed limits are active in the status notification</string>
+    <string name="notification_alt_speed_active">Alt speed enabled</string>
     <string name="status_notification_subtitle">
         Ongoing notification showing current transfer speeds
     </string>
@@ -787,7 +793,7 @@
     <string name="qbittorrent_version_label" translatable="false">qBittorrent %1$s</string>
     <string name="web_api_version_label" translatable="false">Web API v%1$s</string>
     <string name="fork_attribution_message">A fork of qBittorrent Manager by Yash Garg.</string>
-    <string name="translators_message" translatable="false">Russian translation: Andrei Stepanov</string>
+    <string name="translators_message" translatable="false">Russian translation: Andrei Stepanov\nTurkish translation: Hakan YILMAZ</string>
     <string name="license_message">Free and open source · GPL-3.0</string>
     <string name="whats_new_link_label">What\'s new</string>
     <string name="source_code_link_label">Source code</string>
@@ -803,9 +809,14 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_hebrew" translatable="false">עברית</string>
     <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_turkish" translatable="false">Türkçe</string>
 
     <!-- ViewModel status messages -->
     <string name="status_add_torrent_url_success">Successfully added torrent</string>
+    <string name="add_destination_server">Destination server</string>
+    <string name="add_categories_load_failed">Could not load categories for this server.</string>
+    <string name="path_suggestions_unavailable">Could not load path suggestions.</string>
+    <string name="path_suggestions_unsupported">Path suggestions require qBittorrent 5.0 or newer.</string>
     <string name="status_add_torrent_url_failure">Failed to add torrent</string>
     <string name="status_add_torrent_file_success">Successfully added file</string>
     <string name="status_torrent_added_tag_cleanup_failed">Torrent added. Remove the temporary tag %1$s manually.</string>
@@ -1012,6 +1023,19 @@
     <string name="search_sort_seeders">Seeders</string>
     <string name="search_sort_size">Size</string>
     <string name="search_sort_name">Name</string>
+    <string name="search_filter_results">Filter results</string>
+    <string name="search_filter_text_hint">Separate terms with spaces; prefix a term with - to exclude it.</string>
+    <string name="search_filter_search_in">Search in</string>
+    <string name="search_filter_everywhere">Everywhere</string>
+    <string name="search_filter_names_only">Torrent names only</string>
+    <string name="search_filter_mode_description">Names only matches the original search against torrent names.</string>
+    <string name="search_filter_min">Minimum</string>
+    <string name="search_filter_max">Maximum</string>
+    <string name="search_filter_limit_hint">Leave limits empty or enter 0 for no limit.</string>
+    <string name="search_filter_invalid">Enter valid non-negative limits; minimum must not exceed maximum.</string>
+    <string name="search_filter_reset">Reset</string>
+    <string name="search_filter_no_results">No results match the filters</string>
+    <string name="search_filter_result_count">Showing %1$d of %2$d results</string>
     <string name="search_running">Searching…</string>
     <string name="search_no_results">No results</string>
     <string name="search_intro">Search the sites your qBittorrent search plugins cover.</string>

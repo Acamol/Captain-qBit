@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +82,19 @@ fun SearchScreen(appNavigator: AppNavigator, viewModel: SearchViewModel = hiltVi
     val snackbarHostState = remember { SnackbarHostState() }
     val keyboard = LocalSoftwareKeyboardController.current
     var sortMenuOpen by remember { mutableStateOf(false) }
+    var filterSheetOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { viewModel.status.collect { snackbarHostState.showSnackbar(it) } }
+
+    if (filterSheetOpen) {
+        SearchFilterSheet(
+            filter = state.resultFilter,
+            onApply = {
+                viewModel.setResultFilter(it)
+                filterSheetOpen = false
+            },
+            onDismiss = { filterSheetOpen = false },
+        )
+    }
 
     // The ViewModel outlives a trip to the plugins screen, so the plugin list is re-read on every
     // resume to pick up plugins enabled, installed or removed there.
@@ -108,6 +122,12 @@ fun SearchScreen(appNavigator: AppNavigator, viewModel: SearchViewModel = hiltVi
                     }
                 },
                 actions = {
+                    TooltipIconButton(
+                        label = stringResource(CommonR.string.filters_label),
+                        icon = Icons.Filled.FilterList,
+                        onClick = { filterSheetOpen = true },
+                        position = TooltipAnchorPosition.Below,
+                    )
                     TooltipIconButton(
                         label = stringResource(CommonR.string.search_plugins_action),
                         icon = Icons.Filled.Extension,
@@ -320,7 +340,10 @@ private fun SearchBody(
 ) {
     val noPlugins = state.pluginsLoaded && state.enabledPlugins.isEmpty() && state.error == null
     // Not keyed by link: different plugins can return the same one.
-    val sorted = remember(state.results, state.sort) { state.results.sortedBy(state.sort) }
+    val sorted =
+        remember(state.results, state.sort, state.resultFilter, state.searchQuery) {
+            state.results.filterResults(state.resultFilter, state.searchQuery).sortedBy(state.sort)
+        }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(vertical = 8.dp),
@@ -369,11 +392,18 @@ private fun SearchBody(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            pluralStringResource(
-                                CommonR.plurals.search_results_count,
-                                state.results.size,
-                                state.results.size,
-                            ),
+                            if (sorted.size == state.results.size)
+                                pluralStringResource(
+                                    CommonR.plurals.search_results_count,
+                                    state.results.size,
+                                    state.results.size,
+                                )
+                            else
+                                stringResource(
+                                    CommonR.string.search_filter_result_count,
+                                    sorted.size,
+                                    state.results.size,
+                                ),
                             style = MaterialTheme.typography.labelLarge,
                         )
                         if (state.phase == SearchPhase.RUNNING) {
@@ -383,6 +413,9 @@ private fun SearchBody(
                             )
                         }
                     }
+                }
+                if (sorted.isEmpty()) {
+                    item { CenteredText(stringResource(CommonR.string.search_filter_no_results)) }
                 }
                 items(sorted) { result ->
                     Box(Modifier.padding(horizontal = 16.dp)) {

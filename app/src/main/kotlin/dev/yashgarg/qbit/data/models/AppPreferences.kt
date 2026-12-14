@@ -40,6 +40,7 @@ data class AppPreferences(
     /** Categories whose [categoryColors] entry was picked by the app ("Auto"), not the user. */
     val autoCategoryColors: Set<String> = emptySet(),
     val statusNotification: Boolean = true,
+    val showAltSpeedInStatusNotification: Boolean = true,
     val notifyOnComplete: Boolean = false,
     val notifyOnChecked: Boolean = false,
     val notifyOnAdded: Boolean = false,

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +25,12 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,12 +54,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
+import com.github.michaelbull.result.onErr
+import com.github.michaelbull.result.onOk
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.models.ContentTreeItem
 import dev.yashgarg.qbit.ui.compose.ContentSearchField
@@ -63,10 +78,12 @@ import dev.yashgarg.qbit.ui.compose.TorrentContentSelectionView
 import dev.yashgarg.qbit.ui.compose.allFileIndices
 import dev.yashgarg.qbit.ui.server.CategoryField
 import dev.yashgarg.qbit.ui.server.FileSelectionUiState
+import dev.yashgarg.qbit.ui.server.PathSuggestionsUnsupported
 import dev.yashgarg.qbit.ui.server.ServerViewModel
 import dev.yashgarg.qbit.ui.torrent.filterContentTree
 import dev.yashgarg.qbit.utils.ClipboardUtil
 import dev.yashgarg.qbit.validation.LinkValidator
+import kotlinx.coroutines.delay
 
 private const val TORRENT_MIMETYPE = "application/x-bittorrent"
 
@@ -87,7 +104,6 @@ private val IntSetSaver =
 @Composable
 fun AddTorrentScreen(
     viewModel: ServerViewModel,
-    availableCategories: List<String>,
     defaultAutoTmm: Boolean,
     defaultPaused: Boolean,
     defaultCategory: String,
@@ -103,6 +119,25 @@ fun AddTorrentScreen(
     val addConfirmed by viewModel.addConfirmed.collectAsState()
     val fileSelection by viewModel.fileSelection.collectAsState()
     val categoryColors by viewModel.categoryColors.collectAsState()
+    val servers by viewModel.servers.collectAsState()
+    val activeServerId by viewModel.activeServerId.collectAsState()
+    var selectedServerId by rememberSaveable { mutableIntStateOf(-1) }
+    val selectedServer = servers.find { it.configId == selectedServerId }
+    var availableCategories by remember { mutableStateOf(emptyList<String>()) }
+    var categoriesError by remember { mutableStateOf(false) }
+    LaunchedEffect(activeServerId) {
+        if (selectedServerId == -1 && activeServerId != -1) selectedServerId = activeServerId
+    }
+    LaunchedEffect(selectedServerId) {
+        availableCategories = emptyList()
+        categoriesError = false
+        if (selectedServerId != -1) {
+            viewModel
+                .addServerCategories(selectedServerId)
+                .onOk { availableCategories = it }
+                .onErr { categoriesError = true }
+        }
+    }
     val confirmationError = fileSelection?.confirmationError
 
     LaunchedEffect(addConfirmed) {
@@ -147,7 +182,7 @@ fun AddTorrentScreen(
             preparedMagnet = null
             filesUnavailableReason = null
             val bytes = readUriBytes(context, uri)
-            if (bytes == null || !viewModel.prepareTorrentFileSelection(bytes)) {
+            if (bytes == null || !viewModel.prepareTorrentFileSelection(bytes, selectedServerId)) {
                 filesUnavailableReason = CommonR.string.files_unavailable
             }
         }
@@ -162,17 +197,17 @@ fun AddTorrentScreen(
 
     // Prefilled file: prepare it once on first composition (survives recreation via pickedUri).
     val prepareState = rememberSaveable { mutableStateOf(false) }
-    if (prefillFileUri != null && !prepareState.value) {
+    if (prefillFileUri != null && selectedServer != null && !prepareState.value) {
         prepareState.value = true
         setPickedFile(prefillFileUri.toUri())
     }
 
     fun maybePrepareMagnet() {
-        if (pickedUri != null || preparedMagnet != null) return
+        if (selectedServer == null || pickedUri != null || preparedMagnet != null) return
         val url = magnetText
         if (url.startsWith("magnet:") && linkValidator.isValid(url)) {
             filesUnavailableReason = null
-            if (viewModel.prepareMagnetSelection(url)) {
+            if (viewModel.prepareMagnetSelection(url, selectedServerId)) {
                 preparedMagnet = url
             } else {
                 filesUnavailableReason = CommonR.string.files_unavailable
@@ -201,7 +236,7 @@ fun AddTorrentScreen(
     }
 
     fun onAdd() {
-        if (viewModel.confirmingAdd.value) return
+        if (viewModel.confirmingAdd.value || selectedServer == null) return
         val cat = category.takeIf { it.isNotBlank() }
         val sp = savePath.takeIf { it.isNotBlank() }
         viewModel.saveAddTorrentPrefs(autoTmm, paused)
@@ -222,6 +257,7 @@ fun AddTorrentScreen(
                         sp,
                         paused.takeIf { it },
                         autoTmm,
+                        selectedServerId,
                     )
                 } else {
                     Toast.makeText(context, noFileSelectedMessage, Toast.LENGTH_SHORT).show()
@@ -239,6 +275,7 @@ fun AddTorrentScreen(
                     sp,
                     paused.takeIf { it },
                     autoTmm,
+                    selectedServerId,
                 )
             }
         }
@@ -249,7 +286,8 @@ fun AddTorrentScreen(
 
     Dialog(
         onDismissRequest = { dismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Scaffold(
             topBar = {
@@ -277,6 +315,7 @@ fun AddTorrentScreen(
                             onClick = { onAdd() },
                             enabled =
                                 !confirming &&
+                                    selectedServer != null &&
                                     !(preparedMagnet != null &&
                                         fileSelection?.let {
                                             it.tree == null && it.error == null
@@ -310,7 +349,7 @@ fun AddTorrentScreen(
                 }
                 return@Scaffold
             }
-            Column(Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(Modifier.fillMaxSize().padding(innerPadding).imePadding()) {
                 if (confirmationError != null) {
                     Text(
                         confirmationError,
@@ -348,6 +387,26 @@ fun AddTorrentScreen(
                 when (selectedTab) {
                     0 ->
                         OptionsTab(
+                            viewModel = viewModel,
+                            serverName = selectedServer?.serverName.orEmpty(),
+                            servers = servers,
+                            selectedServerId = selectedServerId,
+                            onServerChange = { id ->
+                                if (id != selectedServerId) {
+                                    viewModel.cancelFileSelection {
+                                        selectedServerId = id
+                                        category = ""
+                                        saveCategory = false
+                                        savePath = ""
+                                        preparedMagnet = null
+                                        deselected = emptySet()
+                                        filesUnavailableReason = null
+                                        selectedTab = 0
+                                        pickedUri?.let { setPickedFile(it.toUri()) }
+                                    }
+                                }
+                            },
+                            categoriesError = categoriesError,
                             fileChosen = pickedUri != null,
                             fileName =
                                 pickedUri?.let { displayName(context, it.toUri()) }.orEmpty(),
@@ -407,6 +466,12 @@ fun AddTorrentScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OptionsTab(
+    viewModel: ServerViewModel,
+    serverName: String,
+    servers: List<dev.yashgarg.qbit.data.models.ServerConfig>,
+    selectedServerId: Int,
+    onServerChange: (Int) -> Unit,
+    categoriesError: Boolean,
     fileChosen: Boolean,
     fileName: String,
     hidePickButton: Boolean,
@@ -432,6 +497,42 @@ private fun OptionsTab(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        var serverMenuOpen by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(
+            expanded = serverMenuOpen,
+            onExpandedChange = { serverMenuOpen = it },
+        ) {
+            OutlinedTextField(
+                value = serverName,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(CommonR.string.add_destination_server)) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(serverMenuOpen) },
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            )
+            ExposedDropdownMenu(
+                expanded = serverMenuOpen,
+                onDismissRequest = { serverMenuOpen = false },
+            ) {
+                servers.forEach { server ->
+                    DropdownMenuItem(
+                        text = { Text(server.serverName) },
+                        modifier =
+                            Modifier.semantics { selected = server.configId == selectedServerId },
+                        leadingIcon =
+                            if (server.configId == selectedServerId) {
+                                { Icon(Icons.Filled.Check, contentDescription = null) }
+                            } else null,
+                        onClick = {
+                            serverMenuOpen = false
+                            onServerChange(server.configId)
+                        },
+                    )
+                }
+            }
+        }
         FormSection(
             title = stringResource(CommonR.string.torrent_source_section_title),
             icon = Icons.Filled.Link,
@@ -478,6 +579,12 @@ private fun OptionsTab(
             title = stringResource(CommonR.string.download_options_section_title),
             icon = Icons.Filled.Tune,
         ) {
+            if (categoriesError) {
+                Text(
+                    stringResource(CommonR.string.add_categories_load_failed),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             CategoryField(
                 category = category,
                 categories = categories,
@@ -496,16 +603,11 @@ private fun OptionsTab(
                 onCheckedChange = onAutoTmmChange,
             )
             if (!autoTmm) {
-                OutlinedTextField(
+                SavePathField(
+                    viewModel = viewModel,
+                    serverId = selectedServerId,
                     value = savePath,
                     onValueChange = onSavePathChange,
-                    label = { Text(stringResource(CommonR.string.save_path_optional_label)) },
-                    singleLine = true,
-                    keyboardOptions =
-                        androidx.compose.foundation.text.KeyboardOptions(
-                            imeAction = ImeAction.Done,
-                        ),
-                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             FormSwitch(
@@ -513,6 +615,90 @@ private fun OptionsTab(
                 checked = paused,
                 onCheckedChange = onPausedChange,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavePathField(
+    viewModel: ServerViewModel,
+    serverId: Int,
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    var fieldValue by
+        rememberSaveable(serverId, stateSaver = TextFieldValue.Saver) {
+            mutableStateOf(TextFieldValue(value, TextRange(value.length)))
+        }
+    var focused by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var suggestions by remember { mutableStateOf(emptyList<String>()) }
+    var error by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(value) {
+        if (fieldValue.text != value) {
+            fieldValue = TextFieldValue(value, TextRange(value.length))
+        }
+    }
+    LaunchedEffect(serverId, value, focused, expanded) {
+        suggestions = emptyList()
+        error = null
+        if (serverId >= 0 && focused && expanded) {
+            delay(300)
+            viewModel
+                .addPathSuggestions(serverId, value)
+                .onOk { suggestions = it }
+                .onErr {
+                    error =
+                        if (it is PathSuggestionsUnsupported)
+                            CommonR.string.path_suggestions_unsupported
+                        else CommonR.string.path_suggestions_unavailable
+                }
+        }
+    }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded && suggestions.isNotEmpty(),
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = fieldValue,
+            onValueChange = {
+                fieldValue = it
+                onValueChange(it.text)
+                expanded = true
+            },
+            label = { Text(stringResource(CommonR.string.save_path_optional_label)) },
+            supportingText = error?.let { message -> { Text(stringResource(message)) } },
+            singleLine = true,
+            keyboardOptions =
+                androidx.compose.foundation.text.KeyboardOptions(imeAction = ImeAction.Done),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
+                    .onFocusChanged {
+                        focused = it.isFocused
+                        if (it.isFocused) expanded = true
+                    },
+        )
+        ExposedDropdownMenu(
+            expanded = expanded && suggestions.isNotEmpty(),
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 240.dp),
+        ) {
+            suggestions.forEach { suggestion ->
+                DropdownMenuItem(
+                    text = {
+                        Text(suggestion, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    onClick = {
+                        fieldValue = TextFieldValue(suggestion, TextRange(suggestion.length))
+                        onValueChange(suggestion)
+                        expanded = true
+                    },
+                )
+            }
         }
     }
 }
