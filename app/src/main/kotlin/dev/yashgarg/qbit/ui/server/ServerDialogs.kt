@@ -133,14 +133,18 @@ fun ServerDialogHost(
             val tags = state.availableTags
             var edits by remember { mutableStateOf(BulkTagEdits()) }
             val torrentTags =
-                dialog.hashes
-                    .mapNotNull { state.data?.torrents?.get(it) }
-                    .flatMap { it.tags }
-                    .toSet()
+                dialog.hashes.mapNotNull { state.data?.torrents?.get(it) }.map { it.tags.toSet() }
             MultipleChoiceSheet(
                 title = stringResource(CommonR.string.set_tags),
                 labels = tags,
-                selected = tags.indices.filter { edits.checked(tags[it], torrentTags) }.toSet(),
+                selected =
+                    tags.indices
+                        .filter { edits.assignment(tags[it], torrentTags) == TagAssignment.ALL }
+                        .toSet(),
+                indeterminate =
+                    tags.indices
+                        .filter { edits.assignment(tags[it], torrentTags) == TagAssignment.SOME }
+                        .toSet(),
                 onToggle = { edits = edits.toggle(tags[it], torrentTags) },
                 onApply = {
                     val available = viewModel.uiState.value.availableTags
