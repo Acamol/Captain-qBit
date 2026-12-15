@@ -93,7 +93,7 @@ fun RssFeedTreeView(
     Bonsai(
         tree,
         style = rssTreeStyle(controller),
-        lazyListState = listState,
+        listState = listState,
         contentPadding = PaddingValues(bottom = 96.dp),
         modifier =
             Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp).then(modifier),

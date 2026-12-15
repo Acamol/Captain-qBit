@@ -38,7 +38,6 @@ include(
     ":app",
     ":ui-compose",
     ":common",
-    ":bonsai-core",
     ":benchmark",
     ":client-wrapper:models",
     ":client-wrapper:client",
