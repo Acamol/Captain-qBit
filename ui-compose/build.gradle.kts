@@ -28,6 +28,6 @@ dependencies {
     api(libs.bundles.compose)
     implementation(libs.compose.material.icons)
     implementation(projects.common)
-    implementation(projects.bonsaiCore)
+    implementation(libs.bonsai.core)
     implementation(projects.clientWrapper.models)
 }

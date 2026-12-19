@@ -16,7 +16,7 @@
 
 ### Fork Bonsai
 
-- [ ] Move the modified `:bonsai-core` implementation to a public fork of Bonsai and consume a
-  pinned release instead. Evaluate Maven Central, JitPack, and building a pinned source checkout;
-  verify the chosen approach works with CI and F-Droid before removing the local module. Preserve
-  existing behavior and the upstream MIT license notice.
+- [x] Replace the local `:bonsai-core` module with the maintained
+  [Acamol/bonsai](https://github.com/Acamol/bonsai) fork, pinned to commit
+  `813875c5aea6748c82eada5b6c723356a05002fd` through JitPack. The fork preserves the upstream MIT
+  license and contains the existing Captain qBit tree improvements.

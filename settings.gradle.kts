@@ -18,16 +18,6 @@ dependencyResolutionManagement {
     }
 }
 
-plugins { id("com.gradle.develocity") version "4.6.1" }
-
-develocity {
-    buildScan {
-        termsOfUseUrl = "https://gradle.com/terms-of-service"
-        termsOfUseAgree = "yes"
-        publishing.onlyIf { true }
-    }
-}
-
 enableFeaturePreview("STABLE_CONFIGURATION_CACHE")
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
@@ -38,7 +28,6 @@ include(
     ":app",
     ":ui-compose",
     ":common",
-    ":bonsai-core",
     ":benchmark",
     ":client-wrapper:models",
     ":client-wrapper:client",

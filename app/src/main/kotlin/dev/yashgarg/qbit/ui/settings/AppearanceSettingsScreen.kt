@@ -3,7 +3,9 @@ package dev.yashgarg.qbit.ui.settings
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +52,8 @@ private val LANGUAGE_OPTIONS =
         "he" to CommonR.string.language_hebrew,
         "ru" to CommonR.string.language_russian,
         "tr" to CommonR.string.language_turkish,
+        "zh-CN" to CommonR.string.language_chinese_simplified,
+        "zh-TW" to CommonR.string.language_chinese_traditional,
     )
 
 @Composable
@@ -171,7 +175,7 @@ fun AppearanceSettingsScreen(
             onDismissRequest = { showLanguageDialog = false },
             title = { Text(stringResource(CommonR.string.language_label)) },
             text = {
-                Column(Modifier.selectableGroup()) {
+                Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
                     LANGUAGE_OPTIONS.forEach { (tag, labelRes) ->
                         SelectableRow(
                             label = stringResource(labelRes),
