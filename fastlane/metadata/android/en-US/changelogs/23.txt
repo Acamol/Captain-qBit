@@ -1,0 +1,2 @@
+- Simplified and Traditional Chinese are now available
+- Fixed bulk tag editing for torrents with different tags

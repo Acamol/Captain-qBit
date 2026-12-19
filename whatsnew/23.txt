@@ -1,0 +1,3 @@
+Simplified and Traditional Chinese are now available in the language picker. Thanks to ZcQ for the translations.
+
+Fixed bulk tag editing when selected torrents have different tags.
