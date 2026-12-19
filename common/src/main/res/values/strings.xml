@@ -793,7 +793,7 @@
     <string name="qbittorrent_version_label" translatable="false">qBittorrent %1$s</string>
     <string name="web_api_version_label" translatable="false">Web API v%1$s</string>
     <string name="fork_attribution_message">A fork of qBittorrent Manager by Yash Garg.</string>
-    <string name="translators_message" translatable="false">Russian translation: Andrei Stepanov\nTurkish translation: Hakan YILMAZ</string>
+    <string name="translators_message" translatable="false">Russian translation: Andrei Stepanov\nTurkish translation: Hakan YILMAZ\nChinese translations: ZcQ</string>
     <string name="license_message">Free and open source · GPL-3.0</string>
     <string name="whats_new_link_label">What\'s new</string>
     <string name="source_code_link_label">Source code</string>
@@ -810,6 +810,8 @@
     <string name="language_hebrew" translatable="false">עברית</string>
     <string name="language_russian" translatable="false">Русский</string>
     <string name="language_turkish" translatable="false">Türkçe</string>
+    <string name="language_chinese_simplified" translatable="false">简体中文</string>
+    <string name="language_chinese_traditional" translatable="false">繁體中文</string>
 
     <!-- ViewModel status messages -->
     <string name="status_add_torrent_url_success">Successfully added torrent</string>

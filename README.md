@@ -95,6 +95,7 @@ Thanks to the translators:
 
 - Russian — Andrei Stepanov
 - Turkish — Hakan YILMAZ
+- Chinese (Simplified and Traditional) — ZcQ
 
 ## Credits
 
