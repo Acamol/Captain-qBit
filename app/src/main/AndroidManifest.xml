@@ -39,6 +39,13 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- host="*" makes these unverifiable as real Android App Links (verification needs
                  a specific, owned domain) - autoVerify="false" makes that explicit rather than
                  leaving lint's AppLinkWarning to guess at the intent. -->

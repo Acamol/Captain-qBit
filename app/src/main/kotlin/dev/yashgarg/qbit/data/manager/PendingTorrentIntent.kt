@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Hands a torrent-file/magnet URI from an external VIEW intent to whichever screen is ready to add
- * it. `MainActivity` reads the URI directly off the `Intent` it's given (`onCreate`/`onNewIntent`)
- * and offers it here rather than the screen re-reading `Activity#getIntent()` later — a [StateFlow]
- * always replays its latest value to a new collector, so it can't matter whether `MainActivity` or
- * the screen's collector starts first.
+ * Hands a torrent link or file URI from an external intent to whichever screen is ready to add it.
+ * `MainActivity` reads it from the `Intent` it's given (`onCreate`/`onNewIntent`) and offers it
+ * here rather than the screen re-reading `Activity#getIntent()` later — a [StateFlow] always
+ * replays its latest value to a new collector, so it can't matter whether `MainActivity` or the
+ * screen's collector starts first.
  */
 @Singleton
 class PendingTorrentIntent @Inject constructor() {

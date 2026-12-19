@@ -68,6 +68,7 @@ import dev.yashgarg.qbit.utils.CrashHandler
 import dev.yashgarg.qbit.utils.GitHubIssueLink
 import dev.yashgarg.qbit.utils.LocalizedContext
 import dev.yashgarg.qbit.utils.WindowPrivacy
+import dev.yashgarg.qbit.utils.extractSharedTorrentLink
 import dev.yashgarg.qbit.utils.rememberCopyToClipboard
 import dev.yashgarg.qbit.widget.StatusWidget
 import dev.yashgarg.qbit.widget.StatusWidgetUpdater
@@ -582,20 +583,37 @@ class MainActivity : AppCompatActivity() {
      */
     private fun openWhenUnlocked(intent: Intent, broughtForward: Boolean) {
         val uri = intent.data
-        if (intent.action != Intent.ACTION_VIEW || uri == null) return
+        if (
+            intent.action != Intent.ACTION_SEND &&
+                (intent.action != Intent.ACTION_VIEW || uri == null)
+        )
+            return
         pendingView = intent
         pendingViewBroughtForward = broughtForward
         // Asked once: it queries the file's provider.
-        val isBackup = isBackupUri(uri)
+        val isBackup = intent.action == Intent.ACTION_VIEW && uri != null && isBackupUri(uri)
         if (isBackup) backupViewModel.awaitFile()
         whenUnlocked {
             if (pendingView === intent) pendingView = null
             // Anything that isn't a backup is a torrent, handed to ServerScreen via
             // PendingTorrentIntent.
-            if (isBackup) {
+            if (isBackup && uri != null) {
                 openBackup(intent, uri)
-            } else if (handleTorrentViewIntent(intent) && broughtForward) {
-                appNavigator.navigate(NavCommand.PopToServer)
+            } else {
+                val link =
+                    when (intent.action) {
+                        Intent.ACTION_VIEW -> uri?.toString()
+                        Intent.ACTION_SEND ->
+                            extractSharedTorrentLink(intent.getCharSequenceExtra(Intent.EXTRA_TEXT))
+                        else -> null
+                    }
+                if (link != null) {
+                    pendingTorrentIntent.offer(link)
+                    if (broughtForward) appNavigator.navigate(NavCommand.PopToServer)
+                } else {
+                    Toast.makeText(this, CommonR.string.invalid_magnet_link, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
         }
     }
@@ -640,14 +658,6 @@ class MainActivity : AppCompatActivity() {
             }
             AppShortcuts.ACTION_RSS -> appNavigator.navigate(NavCommand.OpenRss)
         }
-    }
-
-    /** Offers a non-backup VIEW intent's URI to [pendingTorrentIntent]. Returns true if it did. */
-    private fun handleTorrentViewIntent(intent: Intent): Boolean {
-        val uri = intent.data
-        if (intent.action != Intent.ACTION_VIEW || uri == null) return false
-        pendingTorrentIntent.offer(uri.toString())
-        return true
     }
 
     // "Press back twice to exit" at the navigation root (invoked by QbitNavHost's BackHandler).

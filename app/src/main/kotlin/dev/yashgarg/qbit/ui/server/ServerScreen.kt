@@ -286,9 +286,9 @@ fun ServerScreen(appNavigator: AppNavigator, viewModel: ServerViewModel = hiltVi
     // via PendingTorrentIntent rather than read directly off the Activity's Intent — a StateFlow
     // replays its latest value to this collector however late it subscribes, so it can't race
     // MainActivity's onCreate/onNewIntent. The .cqb backup case is consumed by MainActivity itself.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(showAddTorrent) {
         viewModel.pendingTorrentUri.collect { uri ->
-            if (uri != null) {
+            if (uri != null && !showAddTorrent) {
                 handleAddIntent(uri)
                 viewModel.consumePendingTorrentUri()
             }
