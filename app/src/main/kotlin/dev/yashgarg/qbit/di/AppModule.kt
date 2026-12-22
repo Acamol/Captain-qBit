@@ -19,6 +19,8 @@ import dev.yashgarg.qbit.data.MIGRATION_5_6
 import dev.yashgarg.qbit.data.MIGRATION_6_7
 import dev.yashgarg.qbit.data.MIGRATION_7_8
 import dev.yashgarg.qbit.data.QbitRepository
+import dev.yashgarg.qbit.data.RssRepository
+import dev.yashgarg.qbit.data.SearchRepository
 import dev.yashgarg.qbit.data.manager.ClientManager
 import dev.yashgarg.qbit.data.manager.ClientManagerImpl
 import dev.yashgarg.qbit.data.models.AppPreferences
@@ -57,6 +59,10 @@ class AppModule {
 
     @Provides
     fun provideQbitRepository(clientManager: ClientManager) = QbitRepository(clientManager)
+
+    @Provides fun provideSearchRepository(repository: QbitRepository): SearchRepository = repository
+
+    @Provides fun provideRssRepository(repository: QbitRepository): RssRepository = repository
 
     @Singleton
     @Provides

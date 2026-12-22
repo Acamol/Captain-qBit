@@ -20,6 +20,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import dev.yashgarg.qbit.QbitApplication
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.daos.ConfigDao
@@ -55,6 +56,7 @@ constructor(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
+        (applicationContext as QbitApplication).startup.awaitReady()
         if (!StatusWidgetUpdater.hasWidgets(applicationContext)) return Result.success()
         val prefs = prefsStore.data.first()
         val server = configDao.getConfigs().first().activeServer(prefs.activeServerId)
@@ -97,6 +99,7 @@ constructor(
 
     // Expedited work needs this below Android 12, where it runs as a short foreground service.
     override suspend fun getForegroundInfo(): ForegroundInfo {
+        (applicationContext as QbitApplication).startup.awaitReady()
         val localized = LocalizedContext.of(applicationContext)
         val notification =
             AppNotificationManager.createNotification(

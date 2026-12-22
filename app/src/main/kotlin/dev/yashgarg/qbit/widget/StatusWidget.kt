@@ -62,6 +62,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import dev.yashgarg.qbit.MainActivity
+import dev.yashgarg.qbit.QbitApplication
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.models.AppPreferences
@@ -109,6 +110,7 @@ class StatusWidget(private val previewLayout: DpSize = LARGE) : GlanceAppWidget(
 
     /** The app's palette choice: wallpaper colors (null here) when it uses them, else the brand. */
     private suspend fun colorsFor(context: Context): GlanceColors? {
+        (context.applicationContext as QbitApplication).startup.awaitReady()
         val prefs =
             EntryPointAccessors.fromApplication(context, WidgetEntryPoint::class.java)
                 .prefsStore()

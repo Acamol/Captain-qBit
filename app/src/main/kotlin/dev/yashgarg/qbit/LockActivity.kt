@@ -21,6 +21,7 @@ import dev.yashgarg.qbit.data.manager.AppLockManager
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.ui.common.LockScreenContent
 import dev.yashgarg.qbit.ui.theme.QbitComposeTheme
+import dev.yashgarg.qbit.utils.holdStartupDraw
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -41,6 +42,9 @@ class LockActivity : AppCompatActivity() {
     @Inject lateinit var appLockManager: AppLockManager
     @Inject lateinit var appPrefsStore: DataStore<AppPreferences>
 
+    private val startup: StartupGate
+        get() = (application as QbitApplication).startup
+
     // The prompt is shown by itself once each time this screen is shown - not again after the user
     // dismisses it, which would trap them in a loop.
     private var autoPrompted = false
@@ -48,6 +52,7 @@ class LockActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        holdStartupDraw(startup)
         autoPrompted = savedInstanceState?.getBoolean(STATE_AUTO_PROMPTED) ?: false
         appLockManager.attach(this)
 
@@ -66,6 +71,8 @@ class LockActivity : AppCompatActivity() {
         )
 
         setContent {
+            val ready by startup.ready.collectAsStateWithLifecycle()
+            if (!ready) return@setContent
             val dynamicColorsFlow = remember { appPrefsStore.data.map { it.dynamicColors } }
             val dynamicColors by dynamicColorsFlow.collectAsStateWithLifecycle(initialValue = false)
             QbitComposeTheme(dynamicColors = dynamicColors) {
@@ -74,6 +81,7 @@ class LockActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
+            startup.awaitReady()
             appLockManager.locked.first { !it }
             finish()
             disableTransition()
@@ -81,6 +89,7 @@ class LockActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                startup.awaitReady()
                 // A prompt already up (one the app opened before it locked) unlocks it too. Its
                 // success can come just before this screen is shown, which then only closes.
                 if (!autoPrompted && !appLockManager.promptShowing && appLockManager.locked.value) {
