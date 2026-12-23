@@ -8,7 +8,6 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.flow.SharingStarted.Companion.Eagerly
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.*
@@ -40,8 +39,7 @@ internal abstract class DataSync<T>(
     // miss it), this stays set while the endpoint is unreachable, so observers can reliably show an
     // offline state.
     private val syncError = MutableStateFlow<Throwable?>(null)
-    private val isSyncingState =
-        state.subscriptionCount.map { it > 0 }.stateIn(syncScope, Eagerly, false)
+    private val subscriptionCount = state.subscriptionCount
     private val atomicSyncRid = AtomicReference(0L)
     private var syncRid: Long
         get() = atomicSyncRid.value
@@ -52,13 +50,13 @@ internal abstract class DataSync<T>(
     private val syncLoopJob = syncScope.launch {
         while (true) {
             // Wait for the first subscribers
-            isSyncingState.first { it }
+            subscriptionCount.first { it > 0 }
             syncData()
         }
     }
 
     fun isSyncing(): Boolean {
-        return isSyncingState.value
+        return subscriptionCount.value > 0
     }
 
     fun observeData(): Flow<DataStatePair<T>> {
@@ -85,7 +83,7 @@ internal abstract class DataSync<T>(
 
             val mainDataJson = json.encodeToJsonElement(serializer, initialMainData).mutateJson()
             // Patch MainData while there is at least one subscriber
-            while (isSyncingState.value) {
+            while (subscriptionCount.value > 0) {
                 // Fetch the next MainData patch and merge into existing model, remove any error.
                 // The server only sends a delta against the rid it last sent, so echo that back
                 // rather than counting locally: with an API key every client shares one server
