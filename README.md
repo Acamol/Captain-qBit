@@ -4,7 +4,7 @@
 
 <p align="center">
   Manage your qBittorrent server from your phone.<br>
-  <strong>Free and open source. No ads, no tracking, no account required.</strong>
+  <strong>Free and open source. No ads, no tracking, no app account required.</strong>
 </p>
 
 <p align="center">
@@ -22,39 +22,18 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_server.png" alt="Server overview with live transfers and statistics" width="29%">
 </p>
 
-## Highlights
-- **Keep track at a glance:** see live progress and speeds, filter your list, and choose which
-  details appear on torrent cards.
-- **Take control anywhere:** add magnets or torrent files, choose files to download, and manage
-  torrents across multiple servers.
-- **Discover and automate:** search through your server's plugins and follow RSS feeds with
-  auto-download rules.
-- **Make it yours:** choose your theme and language, customize category colors, and use
-  notifications and a home-screen widget to stay up to date.
-- **Keep your setup private:** connect securely, lock the app, and back up your settings and
-  servers with encryption.
-
 Captain qBit is a remote client, not a standalone downloader. It works with
-[qBittorrent](https://www.qbittorrent.org/) 4.x and 5.x over HTTP or HTTPS, including
-self-signed certificates.
+[qBittorrent](https://www.qbittorrent.org/) 4.x and 5.x over HTTP or HTTPS.
 
-See the [F-Droid listing](https://f-droid.org/packages/dev.acamol.qbit/) for the full feature list.
-
-<details>
-<summary>Self-signed HTTPS and upgrading from an older version</summary>
-
-Certificates are validated properly (no blanket "trust everything" option, and nothing to
-install on your device). The first time you connect to a server whose certificate isn't signed by
-a trusted authority, you'll be shown its fingerprint and asked to approve it — once approved,
-that certificate is trusted for that server only. Review or clear the pinned certificate later
-from that server's settings. Plain HTTP on a LAN and normally-signed HTTPS work without any setup.
-
-If you previously trusted a self-signed server by installing its certificate on your device
-(Settings → Security → Install a certificate), you'll need to approve it once more in-app after
-upgrading. The app no longer trusts device-installed certificates for HTTPS, only certificates
-you've explicitly approved per server.
-
-</details>
+## Highlights
+- **Monitor transfers:** see live progress and speeds, filter torrents, and customize their cards.
+- **Manage your servers:** add magnets or torrent files, select files, and switch between servers.
+- **Discover and automate:** search through server plugins and follow RSS feeds with download rules.
+- **Stay in control:** use notifications and a home-screen widget, schedule alternate speed limits,
+  or switch them with a Quick Settings tile.
+- **Make it yours:** choose your theme and language and customize category colors.
+- **Protect your setup:** lock the app, encrypt backups, and approve self-signed certificates by
+  fingerprint for each server.
 
 ## Preview builds
 
