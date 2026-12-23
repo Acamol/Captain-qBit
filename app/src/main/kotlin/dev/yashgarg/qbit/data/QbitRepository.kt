@@ -16,11 +16,7 @@ import qbittorrent.models.AltSpeedSchedule
 import qbittorrent.models.LogEntry
 import qbittorrent.models.MainData
 import qbittorrent.models.PieceState
-import qbittorrent.models.RssItem
-import qbittorrent.models.RssRule
 import qbittorrent.models.SchedulerDays
-import qbittorrent.models.SearchPlugin
-import qbittorrent.models.SearchResultsPage
 import qbittorrent.models.Torrent
 import qbittorrent.models.TorrentFile
 import qbittorrent.models.TorrentPeers
@@ -31,23 +27,23 @@ internal class MetadataStopUnsupported : IllegalStateException()
 
 class QbitRepository
 private constructor(
-    private val resolveClient: suspend () -> QBittorrentClient?,
+    private val clients: ClientResolver,
     private val manager: ClientManager? = null,
-) {
+) : SearchRepository by SearchRepositoryImpl(clients), RssRepository by RssRepositoryImpl(clients) {
     @Inject
     constructor(
         clientManager: ClientManager,
-    ) : this(clientManager::checkAndGetClient, clientManager)
+    ) : this(ClientResolver(clientManager::checkAndGetClient), clientManager)
 
     /** List actions and observers must use the same client that supplied the displayed hashes. */
     internal suspend fun forCurrentClient(): QbitRepository? =
-        resolveClient()?.let { current -> QbitRepository({ current }) }
+        clients.current()?.let { current -> QbitRepository(ClientResolver { current }) }
 
     internal suspend fun forServer(id: Int): Pair<QbitRepository, QBittorrentClient> {
         val client =
             manager?.createClientForServer(id)
                 ?: throw IllegalStateException("Selected server is no longer available")
-        return QbitRepository({ client }) to client
+        return QbitRepository(ClientResolver { client }) to client
     }
 
     internal suspend fun getCategories(): Result<List<String>, Throwable> = runSuspendCatching {
@@ -63,8 +59,7 @@ private constructor(
             client().getDirectoryContent(path)
         }
 
-    private suspend fun client(): QBittorrentClient =
-        resolveClient() ?: throw IllegalStateException("No active qBittorrent client")
+    private suspend fun client(): QBittorrentClient = clients.requireClient()
 
     fun observeMainData(): Flow<MainData> {
         return flow { emitAll(client().observeMainData()) }
@@ -328,24 +323,6 @@ private constructor(
         return runSuspendCatching { client().setAutoTmmEnabled(enabled) }
     }
 
-    /** Whether the server fetches RSS feeds at all - distinct from per-rule auto-downloading. */
-    suspend fun getRssProcessingEnabled(): Result<Boolean, Throwable> {
-        return runSuspendCatching { client().getRssProcessingEnabled() }
-    }
-
-    suspend fun setRssProcessingEnabled(enabled: Boolean): Result<Unit, Throwable> {
-        return runSuspendCatching { client().setRssProcessingEnabled(enabled) }
-    }
-
-    /** Whether matching RSS rules auto-download torrents - distinct from fetching the feeds. */
-    suspend fun getRssAutoDownloadingEnabled(): Result<Boolean, Throwable> {
-        return runSuspendCatching { client().getRssAutoDownloadingEnabled() }
-    }
-
-    suspend fun setRssAutoDownloadingEnabled(enabled: Boolean): Result<Unit, Throwable> {
-        return runSuspendCatching { client().setRssAutoDownloadingEnabled(enabled) }
-    }
-
     /**
      * The window during which the server swaps to its alternate speed limits, and on which days.
      * Times are minutes from midnight, matching the app's other time-of-day settings.
@@ -495,127 +472,5 @@ private constructor(
         priority: Int,
     ): Result<Unit, Throwable> {
         return runSuspendCatching { client().setFilePriority(hash, ids, priority) }
-    }
-
-    suspend fun getRssItems(): Result<List<RssItem>, Throwable> {
-        return runSuspendCatching { client().getRssItems() }
-    }
-
-    suspend fun addRssFolder(path: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().addRssFolder(path) }
-    }
-
-    suspend fun addRssFeed(url: String, path: String? = null): Result<Unit, Throwable> {
-        return runSuspendCatching { client().addRssFeed(url, path) }
-    }
-
-    suspend fun removeRssItem(itemPath: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().removeRssItem(itemPath) }
-    }
-
-    suspend fun moveRssItem(itemPath: String, destPath: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().moveRssItem(itemPath, destPath) }
-    }
-
-    suspend fun markRssItemAsRead(
-        itemPath: String,
-        articleId: String? = null,
-    ): Result<Unit, Throwable> {
-        return runSuspendCatching { client().markRssItemAsRead(itemPath, articleId) }
-    }
-
-    suspend fun refreshRssItem(itemPath: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().refreshRssItem(itemPath) }
-    }
-
-    suspend fun getRssRules(): Result<Map<String, RssRule>, Throwable> {
-        return runSuspendCatching { client().getRssRules() }
-    }
-
-    suspend fun setRssRule(ruleName: String, rule: RssRule): Result<Unit, Throwable> {
-        return runSuspendCatching { client().setRssRule(ruleName, rule) }
-    }
-
-    suspend fun renameRssRule(ruleName: String, newRuleName: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().renameRssRule(ruleName, newRuleName) }
-    }
-
-    suspend fun removeRssRule(ruleName: String): Result<Unit, Throwable> {
-        return runSuspendCatching { client().removeRssRule(ruleName) }
-    }
-
-    suspend fun getRssMatchingArticles(
-        ruleName: String,
-    ): Result<Map<String, List<String>>, Throwable> {
-        return runSuspendCatching { client().getRssMatchingArticles(ruleName) }
-    }
-
-    /** Minutes between automatic RSS refreshes - a single global setting, not per-feed. */
-    suspend fun getRssRefreshInterval(): Result<Int, Throwable> {
-        return runSuspendCatching { client().getRssRefreshIntervalMinutes() }
-    }
-
-    suspend fun setRssRefreshInterval(minutes: Int): Result<Unit, Throwable> {
-        return runSuspendCatching {
-            client().setPreferences(buildJsonObject { put("rss_refresh_interval", minutes) })
-        }
-    }
-
-    /** Maximum number of articles qBittorrent keeps per RSS feed - a single global setting. */
-    suspend fun getRssMaxArticlesPerFeed(): Result<Int, Throwable> {
-        return runSuspendCatching { client().getRssMaxArticlesPerFeed() }
-    }
-
-    suspend fun setRssMaxArticlesPerFeed(count: Int): Result<Unit, Throwable> {
-        return runSuspendCatching {
-            client().setPreferences(buildJsonObject { put("rss_max_articles_per_feed", count) })
-        }
-    }
-
-    suspend fun getSearchPlugins(): Result<List<SearchPlugin>, Throwable> {
-        return runSuspendCatching { client().getSearchPlugins() }
-    }
-
-    suspend fun startSearch(
-        pattern: String,
-        plugins: List<String> = listOf(SEARCH_PLUGINS_ENABLED),
-        category: String = SEARCH_CATEGORY_ALL,
-    ): Result<Int, Throwable> {
-        return runSuspendCatching { client().startSearch(pattern, plugins, category) }
-    }
-
-    suspend fun getSearchResults(
-        id: Int,
-        limit: Int = 0,
-        offset: Int = 0,
-    ): Result<SearchResultsPage, Throwable> {
-        return runSuspendCatching { client().getSearchResults(id, limit, offset) }
-    }
-
-    suspend fun stopSearch(id: Int): Result<Unit, Throwable> {
-        return runSuspendCatching { client().stopSearch(id) }
-    }
-
-    suspend fun deleteSearch(id: Int): Result<Unit, Throwable> {
-        return runSuspendCatching { client().deleteSearch(id) }
-    }
-
-    suspend fun enableSearchPlugins(
-        names: List<String>,
-        enabled: Boolean,
-    ): Result<Unit, Throwable> {
-        return runSuspendCatching { client().enableSearchPlugins(names, enabled) }
-    }
-
-    suspend fun installSearchPlugins(sources: List<String>): Result<Unit, Throwable> {
-        return runSuspendCatching { client().installSearchPlugins(sources) }
-    }
-
-    suspend fun uninstallSearchPlugins(names: List<String>): Result<Unit, Throwable> {
-        return runSuspendCatching { client().uninstallSearchPlugins(names) }
-    }
-
-    suspend fun updateSearchPlugins(): Result<Unit, Throwable> {
-        return runSuspendCatching { client().updateSearchPlugins() }
     }
 }

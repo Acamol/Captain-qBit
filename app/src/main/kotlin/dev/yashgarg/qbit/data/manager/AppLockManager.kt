@@ -102,20 +102,10 @@ constructor(
     val settings: AppLockSettings
         get() = session.settings
 
-    /** Called once from Application.onCreate with the already-loaded preferences. */
-    fun init(prefs: AppPreferences) {
-        session = AppLockSession(AppLockSettings.from(prefs), SystemClock::elapsedRealtime)
-        _windowPrivacy = MutableStateFlow(prefs.windowPrivacy())
-        // The session is only touched from the main thread.
-        scope.launch(Dispatchers.Main) {
-            prefsStore.data
-                .map { AppLockSettings.from(it) }
-                .distinctUntilChanged()
-                .collect { session.settings = it }
-        }
-        scope.launch(Dispatchers.Main) {
-            prefsStore.data.map { it.windowPrivacy() }.collect { _windowPrivacy.value = it }
-        }
+    /** Tracks lifecycle events immediately, keeping the app private until preferences load. */
+    fun init() {
+        session = AppLockSession.pendingStartup(SystemClock::elapsedRealtime)
+        _windowPrivacy = MutableStateFlow(WindowPrivacy.of(true, true, true))
         // Counted here rather than taken from ProcessLifecycleOwner, whose stop comes about 700ms
         // late: a lock set to engage immediately would miss a quick switch away and back.
         //
@@ -170,6 +160,22 @@ constructor(
             IntentFilter(Intent.ACTION_SCREEN_OFF),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+    }
+
+    /** Applies saved settings before releasing the application startup gate. */
+    fun applyInitialPreferences(prefs: AppPreferences) {
+        session.settings = AppLockSettings.from(prefs)
+        _windowPrivacy.value = prefs.windowPrivacy()
+        // The session is only touched from the main thread.
+        scope.launch(Dispatchers.Main) {
+            prefsStore.data
+                .map { AppLockSettings.from(it) }
+                .distinctUntilChanged()
+                .collect { session.settings = it }
+        }
+        scope.launch(Dispatchers.Main) {
+            prefsStore.data.map { it.windowPrivacy() }.collect { _windowPrivacy.value = it }
+        }
     }
 
     /** The lock screen is being started. Call it right before starting it. */

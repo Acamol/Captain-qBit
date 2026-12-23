@@ -29,6 +29,21 @@ class AppLockSessionTest {
     }
 
     @Test
+    fun `pending startup stays locked until persisted lock settings are applied`() {
+        val locked = AppLockSession.pendingStartup { clock }
+        locked.onAppOpened()
+        locked.onBackground()
+        locked.settings = AppLockSettings.from(AppPreferences(appLockEnabled = true))
+        locked.onForeground()
+        assertTrue(locked.locked.value)
+
+        val disabled = AppLockSession.pendingStartup { clock }
+        assertTrue(disabled.locked.value)
+        disabled.settings = AppLockSettings.from(AppPreferences(appLockEnabled = false))
+        assertFalse(disabled.locked.value)
+    }
+
+    @Test
     fun `locks once the app was in the background for the timeout`() {
         val session = session().apply { unlock() }
 

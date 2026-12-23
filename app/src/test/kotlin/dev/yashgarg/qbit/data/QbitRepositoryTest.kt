@@ -12,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import qbittorrent.QBittorrentClient
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QbitRepositoryTest {
@@ -121,5 +122,27 @@ class QbitRepositoryTest {
         val page = repository.getSearchResults(id!!).get()
         assertTrue(page?.isRunning == false)
         assertTrue(page?.results?.single()?.fileName == "Demo Torrent")
+    }
+
+    @Test
+    fun `capability repositories resolve the current client for each call`() = runTest {
+        var current: QBittorrentClient? = null
+        val clients = ClientResolver { current }
+        val search: SearchRepository = SearchRepositoryImpl(clients)
+        val rss: RssRepository = RssRepositoryImpl(clients)
+        assertTrue(search.getSearchPlugins().isErr)
+        assertTrue(rss.getRssItems().isErr)
+
+        val client = requireNotNull(clientManager.checkAndGetClient())
+        try {
+            current = client
+            assertTrue(search.getSearchPlugins().isOk)
+            assertTrue(rss.getRssItems().isOk)
+            current = null
+            assertTrue(search.getSearchPlugins().isErr)
+            assertTrue(rss.getRssItems().isErr)
+        } finally {
+            client.close()
+        }
     }
 }

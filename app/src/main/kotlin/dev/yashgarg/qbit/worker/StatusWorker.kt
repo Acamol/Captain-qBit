@@ -21,6 +21,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.yashgarg.qbit.MainActivity
+import dev.yashgarg.qbit.QbitApplication
 import dev.yashgarg.qbit.R
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.daos.ConfigDao
@@ -72,6 +73,7 @@ constructor(
     // up front from the user's prefs so an events-only user never even briefly sees the louder
     // status notification.
     override suspend fun getForegroundInfo(): ForegroundInfo {
+        (applicationContext as QbitApplication).startup.awaitReady()
         val prefs = prefsStore.data.first()
         val serverName = serverName(prefs)
         return if (prefs.statusNotification) {

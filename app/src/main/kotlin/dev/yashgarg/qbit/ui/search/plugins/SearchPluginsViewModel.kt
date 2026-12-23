@@ -6,7 +6,7 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.yashgarg.qbit.common.R as CommonR
-import dev.yashgarg.qbit.data.QbitRepository
+import dev.yashgarg.qbit.data.SearchRepository
 import dev.yashgarg.qbit.ui.common.StatusViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +25,7 @@ data class SearchPluginsState(
 @HiltViewModel
 class SearchPluginsViewModel
 @Inject
-constructor(private val repository: QbitRepository, application: Application) :
+constructor(private val repository: SearchRepository, application: Application) :
     StatusViewModel(application) {
     private val _uiState = MutableStateFlow(SearchPluginsState())
     val uiState = _uiState.asStateFlow()

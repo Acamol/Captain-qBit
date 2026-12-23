@@ -17,13 +17,12 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.Dispatchers.Default
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.*
-import qbittorrent.internal.AtomicReference
 import qbittorrent.internal.AuthHandler
 import qbittorrent.internal.ErrorTransformer
 import qbittorrent.internal.FileReader
 import qbittorrent.internal.MainDataSync
+import qbittorrent.internal.PeerSyncRegistry
 import qbittorrent.internal.RawCookiesStorage
-import qbittorrent.internal.TorrentPeersSync
 import qbittorrent.internal.orThrow
 import qbittorrent.models.AddTorrentBody
 import qbittorrent.models.MainData
@@ -129,27 +128,7 @@ class QBittorrentClient(
     }
     private val syncScope = CoroutineScope(SupervisorJob() + dispatcher + http.coroutineContext)
     private val mainDataSync = MainDataSync(http, config, syncScope)
-    private val peerDataSyncMapAtomic = AtomicReference(emptyMap<String, TorrentPeersSync>())
-    private var peerDataSyncMap: Map<String, TorrentPeersSync>
-        get() = peerDataSyncMapAtomic.value
-        set(value) {
-            peerDataSyncMapAtomic.value = value
-        }
-
-    private fun getPeersSync(hash: String): TorrentPeersSync? {
-        return peerDataSyncMap[hash.lowercase()]
-    }
-
-    private fun createPeersSync(hash: String): TorrentPeersSync {
-        return TorrentPeersSync(hash.lowercase(), http, config, syncScope).also { peersSync ->
-            peerDataSyncMap = peerDataSyncMap + (hash to peersSync)
-        }
-    }
-
-    private fun removePeersSync(hash: String) {
-        peerDataSyncMap[hash]?.close()
-        peerDataSyncMap = peerDataSyncMap - hash
-    }
+    private val peerSyncRegistry = PeerSyncRegistry(http, config, syncScope)
 
     /**
      * Create a session with the username and password provided in the constructor.
@@ -222,23 +201,7 @@ class QBittorrentClient(
      *
      * @param hash The info hash of the torrent to observe.
      */
-    fun observeTorrentPeers(hash: String): Flow<TorrentPeers> {
-        val peersSync = getPeersSync(hash) ?: createPeersSync(hash)
-        return peersSync
-            .observeData()
-            .takeWhile { (_, error) -> (error?.response?.status != HttpStatusCode.NotFound) }
-            .transform { (mainData, error) ->
-                error?.let { throw it }
-                mainData?.let { emit(it) }
-            }
-            .onCompletion {
-                syncScope.launch {
-                    if (getPeersSync(hash)?.isSyncing() == false) {
-                        removePeersSync(hash)
-                    }
-                }
-            }
-    }
+    fun observeTorrentPeers(hash: String): Flow<TorrentPeers> = peerSyncRegistry.observe(hash)
 
     /**
      * This method can add torrents from server local file or from URLs. http://, https://, magnet:
