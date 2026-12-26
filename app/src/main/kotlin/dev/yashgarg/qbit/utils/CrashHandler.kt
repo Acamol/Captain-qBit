@@ -3,6 +3,7 @@ package dev.yashgarg.qbit.utils
 import android.content.Context
 import android.os.Build
 import android.os.Debug
+import android.util.Log
 import dev.yashgarg.qbit.BuildConfig
 import java.io.File
 import java.text.SimpleDateFormat
@@ -23,6 +24,7 @@ object CrashHandler {
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             runCatching { writeReport(appContext, throwable) }
+                .onFailure { Log.e("CrashHandler", "Failed to write crash report", it) }
             previousHandler?.uncaughtException(thread, throwable)
         }
     }
