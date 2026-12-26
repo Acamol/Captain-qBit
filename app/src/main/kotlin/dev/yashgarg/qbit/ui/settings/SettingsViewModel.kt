@@ -635,7 +635,10 @@ constructor(
             val current = prefsStore.data.first()
             val weakening =
                 AppLockSettings.from(current).weakeningTo(AppLockSettings.from(change(current)))
-            val apply = { viewModelScope.launch { prefsStore.updateData(change) } }
+            val apply = {
+                viewModelScope.launch { prefsStore.updateData(change) }
+                Unit
+            }
             if (weakening == null) apply() else appLockManager.authenticate(title, { apply() })
         }
     }

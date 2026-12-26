@@ -293,7 +293,7 @@ fun buildCategoryTree(categories: List<String>): List<CategoryTreeNode> {
     for (category in categories) {
         if (category.isBlank()) continue
         var path = ""
-        category.split("/").forEachIndexed { depth, segment ->
+        for ((depth, segment) in category.split("/").withIndex()) {
             val parentPath = path
             path = if (path.isEmpty()) segment else "$path/$segment"
             nodesByPath.getOrPut(path) {

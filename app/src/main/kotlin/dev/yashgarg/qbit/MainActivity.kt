@@ -607,7 +607,7 @@ class MainActivity : AppCompatActivity() {
             if (pendingView === intent) pendingView = null
             // Anything that isn't a backup is a torrent, handed to ServerScreen via
             // PendingTorrentIntent.
-            if (isBackup && uri != null) {
+            if (isBackup) {
                 openBackup(intent, uri)
             } else {
                 val link =

@@ -164,7 +164,7 @@ fun CategoryColorPicker(
             }
             Swatch(
                 label = stringResource(CommonR.string.category_color_custom),
-                fill = if (custom) CategoryColors.swatch(color!!) else null,
+                fill = if (custom) CategoryColors.swatch(color) else null,
                 icon = Icons.Outlined.Tune,
                 selected = editing || custom,
                 onClick = { editing = true },

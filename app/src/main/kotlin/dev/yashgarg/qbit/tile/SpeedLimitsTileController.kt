@@ -81,7 +81,7 @@ internal class SpeedLimitsTileController(
                     throw e
                 } catch (e: Exception) {
                     onError(e)
-                    while (channel.tryReceive().isSuccess) Unit
+                    while (channel.tryReceive().isSuccess) {}
                     _state.value = SpeedLimitsTileState.Offline(server)
                 } finally {
                     connection?.close()

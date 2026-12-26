@@ -246,7 +246,7 @@ private fun SearchControls(
                     if (id == SearchState.CATEGORY_ALL) allCategories
                     else categories.firstOrNull { it.first == id }?.second ?: id
                 },
-                onSelect = { it?.let(onCategoryChange) },
+                onSelect = onCategoryChange,
                 modifier = Modifier.weight(1f),
             )
         }
