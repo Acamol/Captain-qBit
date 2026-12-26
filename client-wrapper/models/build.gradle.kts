@@ -1,10 +1,11 @@
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.binaryCompat)
 }
 
 kotlin {
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class) abiValidation()
+
     jvm()
 
     sourceSets {

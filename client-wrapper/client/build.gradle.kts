@@ -1,10 +1,11 @@
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.binaryCompat)
 }
 
 kotlin {
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class) abiValidation()
+
     // These models use expect/actual classes, still marked Beta in Kotlin; opt in to silence the
     // warning.
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }

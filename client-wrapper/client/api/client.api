@@ -1,0 +1,182 @@
+public final class qbittorrent/AppPreferencesKt {
+	public static final fun getApiVersion (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getAutoTmmEnabled (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getBuildInfo (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getDefaultSavePath (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getDirectoryContent (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getGlobalDownloadLimit (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getGlobalUploadLimit (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getPreferences (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssAutoDownloadingEnabled (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssProcessingEnabled (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getSpeedLimitsMode (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getVersion (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setAutoTmmEnabled (Lqbittorrent/QBittorrentClient;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setGlobalDownloadLimit (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setGlobalUploadLimit (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setPreferences (Lqbittorrent/QBittorrentClient;Lkotlinx/serialization/json/JsonObject;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setRssAutoDownloadingEnabled (Lqbittorrent/QBittorrentClient;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setRssProcessingEnabled (Lqbittorrent/QBittorrentClient;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun shutdown (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun toggleSpeedLimitsMode (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/CategoriesAndTagsKt {
+	public static final fun addTorrentTags (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun addTorrentTags$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun createCategory (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun createTags (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun deleteTags (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun editCategory (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getCategories (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getTags (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun removeCategories (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun removeTorrentTags (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun removeTorrentTags$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setTorrentCategory (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setTorrentCategory$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/LogsKt {
+	public static final fun getLogs (Lqbittorrent/QBittorrentClient;ZZZZILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getLogs$default (Lqbittorrent/QBittorrentClient;ZZZZILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getPeerLogs (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getPeerLogs$default (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/PeersKt {
+	public static final fun addPeers (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun banPeers (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/QBittorrentClient {
+	public static final field Companion Lqbittorrent/QBittorrentClient$Companion;
+	public static final field RATIO_LIMIT_GLOBAL I
+	public static final field RATIO_LIMIT_NONE I
+	public static final field SEEDING_LIMIT_GLOBAL I
+	public static final field SEEDING_LIMIT_NONE I
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/ktor/client/HttpClient;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun addTorrent (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun close ()V
+	public final fun isSyncing ()Z
+	public final fun login (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun logout (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun observeMainData ()Lkotlinx/coroutines/flow/Flow;
+	public final fun observeMainDataError ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun observeTorrent (Ljava/lang/String;Z)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun observeTorrent$default (Lqbittorrent/QBittorrentClient;Ljava/lang/String;ZILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public final fun observeTorrentPeers (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class qbittorrent/QBittorrentClient$Companion {
+}
+
+public final class qbittorrent/QBittorrentException : java/lang/Exception {
+	public fun <init> (Lio/ktor/client/statement/HttpResponse;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/Throwable;)V
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getResponse ()Lio/ktor/client/statement/HttpResponse;
+}
+
+public final class qbittorrent/RssKt {
+	public static final fun addRssFeed (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun addRssFeed$default (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun addRssFolder (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssItems (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssMatchingArticles (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssMaxArticlesPerFeed (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssRefreshIntervalMinutes (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getRssRules (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun markRssItemAsRead (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun markRssItemAsRead$default (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun moveRssItem (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun refreshRssItem (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun removeRssItem (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun removeRssRule (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun renameRssRule (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setRssRule (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lqbittorrent/models/RssRule;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/SearchKt {
+	public static final field SEARCH_CATEGORY_ALL Ljava/lang/String;
+	public static final field SEARCH_PLUGINS_ENABLED Ljava/lang/String;
+	public static final fun deleteSearch (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun enableSearchPlugins (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getSearchPlugins (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getSearchResults (Lqbittorrent/QBittorrentClient;IIILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getSearchResults$default (Lqbittorrent/QBittorrentClient;IIILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun installSearchPlugins (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun startSearch (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun startSearch$default (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun stopSearch (Lqbittorrent/QBittorrentClient;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun uninstallSearchPlugins (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun updateSearchPlugins (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/TorrentActionsKt {
+	public static final fun decreasePriority (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun decreasePriority$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun deleteTorrents (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun deleteTorrents$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun increasePriority (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun increasePriority$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun maxPriority (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun maxPriority$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun minPriority (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun minPriority$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun pauseTorrents (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun pauseTorrents$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun reannounceTorrents (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun reannounceTorrents$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun recheckTorrents (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun recheckTorrents$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun renameFile (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun renameFolder (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun resumeTorrents (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resumeTorrents$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setAutoTorrentManagement (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setAutoTorrentManagement$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setFilePriority (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setForceStart (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setForceStart$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setSuperSeeding (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setSuperSeeding$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setTorrentLocation (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setTorrentLocation$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setTorrentName (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun toggleFirstLastPriority (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun toggleFirstLastPriority$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun toggleSequentialDownload (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun toggleSequentialDownload$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/TorrentInfoKt {
+	public static final fun getGlobalTransferInfo (Lqbittorrent/QBittorrentClient;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getPieceHashes (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getPieceStates (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getTorrentDownloadLimit (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getTorrentDownloadLimit$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getTorrentFiles (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getTorrentFiles$default (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getTorrentProperties (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getTorrentUploadLimit (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getTorrentUploadLimit$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getTorrents (Lqbittorrent/QBittorrentClient;Lqbittorrent/models/TorrentFilter;Ljava/lang/String;Ljava/lang/String;ZIILjava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun getTorrents$default (Lqbittorrent/QBittorrentClient;Lqbittorrent/models/TorrentFilter;Ljava/lang/String;Ljava/lang/String;ZIILjava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getWebseeds (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun setTorrentDownloadLimit (Lqbittorrent/QBittorrentClient;Ljava/util/List;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setTorrentDownloadLimit$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setTorrentShareLimits (Lqbittorrent/QBittorrentClient;Ljava/util/List;FJJILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setTorrentShareLimits$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;FJJILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun setTorrentUploadLimit (Lqbittorrent/QBittorrentClient;Ljava/util/List;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun setTorrentUploadLimit$default (Lqbittorrent/QBittorrentClient;Ljava/util/List;JLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class qbittorrent/TrackersKt {
+	public static final fun addTrackers (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun editTrackers (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun getTrackers (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun removeTrackers (Lqbittorrent/QBittorrentClient;Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

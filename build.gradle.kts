@@ -11,8 +11,6 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.multiplatform) apply false
-    alias(libs.plugins.binaryCompat) apply false
-
     alias(libs.plugins.custom.githooks)
     alias(libs.plugins.custom.spotless)
     alias(libs.plugins.kotlin.common)

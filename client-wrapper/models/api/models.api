@@ -1,0 +1,1200 @@
+public final class qbittorrent/models/AddTorrentBody {
+	public fun <init> ()V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Float;Lkotlin/time/Duration;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Float;Lkotlin/time/Duration;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component10 ()Ljava/lang/Boolean;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/Long;
+	public final fun component13 ()Ljava/lang/Long;
+	public final fun component14 ()Ljava/lang/Float;
+	public final fun component15-FghU774 ()Lkotlin/time/Duration;
+	public final fun component16 ()Ljava/lang/Boolean;
+	public final fun component17 ()Ljava/lang/Boolean;
+	public final fun component18 ()Ljava/lang/Boolean;
+	public final fun component19 ()Z
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/lang/Boolean;
+	public final fun component9 ()Ljava/lang/Boolean;
+	public final fun copy-AxCTYNw (Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Float;Lkotlin/time/Duration;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Z)Lqbittorrent/models/AddTorrentBody;
+	public static synthetic fun copy-AxCTYNw$default (Lqbittorrent/models/AddTorrentBody;Ljava/util/List;Ljava/util/List;Ljava/util/Map;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/Float;Lkotlin/time/Duration;Ljava/lang/Boolean;Ljava/lang/Boolean;Ljava/lang/Boolean;ZILjava/lang/Object;)Lqbittorrent/models/AddTorrentBody;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoTMM ()Ljava/lang/Boolean;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getCookie ()Ljava/lang/String;
+	public final fun getDlLimit ()Ljava/lang/Long;
+	public final fun getFirstLastPiecePriority ()Ljava/lang/Boolean;
+	public final fun getPaused ()Ljava/lang/Boolean;
+	public final fun getRatioLimit ()Ljava/lang/Float;
+	public final fun getRawTorrents ()Ljava/util/Map;
+	public final fun getRename ()Ljava/lang/String;
+	public final fun getRootFolder ()Ljava/lang/Boolean;
+	public final fun getSavepath ()Ljava/lang/String;
+	public final fun getSeedingTimeLimit-FghU774 ()Lkotlin/time/Duration;
+	public final fun getSequentialDownload ()Ljava/lang/Boolean;
+	public final fun getSkipChecking ()Ljava/lang/Boolean;
+	public final fun getStopAfterMetadata ()Z
+	public final fun getTags ()Ljava/util/List;
+	public final fun getTorrents ()Ljava/util/List;
+	public final fun getUpLimit ()Ljava/lang/Long;
+	public final fun getUrls ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun setAutoTMM (Ljava/lang/Boolean;)V
+	public final fun setCategory (Ljava/lang/String;)V
+	public final fun setCookie (Ljava/lang/String;)V
+	public final fun setDlLimit (Ljava/lang/Long;)V
+	public final fun setFirstLastPiecePriority (Ljava/lang/Boolean;)V
+	public final fun setPaused (Ljava/lang/Boolean;)V
+	public final fun setRatioLimit (Ljava/lang/Float;)V
+	public final fun setRename (Ljava/lang/String;)V
+	public final fun setRootFolder (Ljava/lang/Boolean;)V
+	public final fun setSavepath (Ljava/lang/String;)V
+	public final fun setSeedingTimeLimit-BwNAW2A (Lkotlin/time/Duration;)V
+	public final fun setSequentialDownload (Ljava/lang/Boolean;)V
+	public final fun setSkipChecking (Ljava/lang/Boolean;)V
+	public final fun setStopAfterMetadata (Z)V
+	public final fun setUpLimit (Ljava/lang/Long;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class qbittorrent/models/AltSpeedSchedule {
+	public fun <init> (ZIILqbittorrent/models/SchedulerDays;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lqbittorrent/models/SchedulerDays;
+	public final fun copy (ZIILqbittorrent/models/SchedulerDays;)Lqbittorrent/models/AltSpeedSchedule;
+	public static synthetic fun copy$default (Lqbittorrent/models/AltSpeedSchedule;ZIILqbittorrent/models/SchedulerDays;ILjava/lang/Object;)Lqbittorrent/models/AltSpeedSchedule;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDays ()Lqbittorrent/models/SchedulerDays;
+	public final fun getEnabled ()Z
+	public final fun getFromMinutesOfDay ()I
+	public final fun getToMinutesOfDay ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class qbittorrent/models/BuildInfo {
+	public static final field Companion Lqbittorrent/models/BuildInfo$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Lqbittorrent/models/BuildInfo;
+	public static synthetic fun copy$default (Lqbittorrent/models/BuildInfo;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lqbittorrent/models/BuildInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBitness ()I
+	public final fun getBoost ()Ljava/lang/String;
+	public final fun getLibtorrent ()Ljava/lang/String;
+	public final fun getOpenssl ()Ljava/lang/String;
+	public final fun getQt ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/BuildInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/BuildInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/BuildInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/BuildInfo;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/BuildInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Category {
+	public static final field Companion Lqbittorrent/models/Category$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lqbittorrent/models/Category;
+	public static synthetic fun copy$default (Lqbittorrent/models/Category;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/Category;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSavePath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/Category$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/Category$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/Category;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/Category;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Category$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/ConnectionStatus : java/lang/Enum {
+	public static final field CONNECTED Lqbittorrent/models/ConnectionStatus;
+	public static final field Companion Lqbittorrent/models/ConnectionStatus$Companion;
+	public static final field DISCONNECTED Lqbittorrent/models/ConnectionStatus;
+	public static final field FIREWALLED Lqbittorrent/models/ConnectionStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lqbittorrent/models/ConnectionStatus;
+	public static fun values ()[Lqbittorrent/models/ConnectionStatus;
+}
+
+public final class qbittorrent/models/ConnectionStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/GlobalTransferInfo {
+	public static final field Companion Lqbittorrent/models/GlobalTransferInfo$Companion;
+	public fun <init> (JJJJJJILqbittorrent/models/ConnectionStatus;ZZJ)V
+	public synthetic fun <init> (JJJJJJILqbittorrent/models/ConnectionStatus;ZZJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component10 ()Z
+	public final fun component11 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()I
+	public final fun component8 ()Lqbittorrent/models/ConnectionStatus;
+	public final fun component9 ()Z
+	public final fun copy (JJJJJJILqbittorrent/models/ConnectionStatus;ZZJ)Lqbittorrent/models/GlobalTransferInfo;
+	public static synthetic fun copy$default (Lqbittorrent/models/GlobalTransferInfo;JJJJJJILqbittorrent/models/ConnectionStatus;ZZJILjava/lang/Object;)Lqbittorrent/models/GlobalTransferInfo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConnectionStatus ()Lqbittorrent/models/ConnectionStatus;
+	public final fun getDhtNodes ()I
+	public final fun getDlInfoData ()J
+	public final fun getDlInfoSpeed ()J
+	public final fun getDlRateLimit ()J
+	public final fun getQueueing ()Z
+	public final fun getRefreshInterval ()J
+	public final fun getUpInfoData ()J
+	public final fun getUpInfoSpeed ()J
+	public final fun getUpRateLimit ()J
+	public final fun getUseAltSpeedLimits ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/GlobalTransferInfo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/GlobalTransferInfo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/GlobalTransferInfo;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/GlobalTransferInfo;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/GlobalTransferInfo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/LogEntry {
+	public static final field Companion Lqbittorrent/models/LogEntry$Companion;
+	public static final field TYPE_CRITICAL I
+	public static final field TYPE_INFO I
+	public static final field TYPE_NORMAL I
+	public static final field TYPE_WARNING I
+	public fun <init> (ILjava/lang/String;JI)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()I
+	public final fun copy (ILjava/lang/String;JI)Lqbittorrent/models/LogEntry;
+	public static synthetic fun copy$default (Lqbittorrent/models/LogEntry;ILjava/lang/String;JIILjava/lang/Object;)Lqbittorrent/models/LogEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getTimestamp ()J
+	public final fun getType ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/LogEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/LogEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/LogEntry;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/LogEntry;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/LogEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/MainData {
+	public static final field Companion Lqbittorrent/models/MainData$Companion;
+	public fun <init> (JZLjava/util/Map;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lqbittorrent/models/ServerState;)V
+	public synthetic fun <init> (JZLjava/util/Map;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lqbittorrent/models/ServerState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/util/Map;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/Map;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()Ljava/util/List;
+	public final fun component9 ()Lqbittorrent/models/ServerState;
+	public final fun copy (JZLjava/util/Map;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lqbittorrent/models/ServerState;)Lqbittorrent/models/MainData;
+	public static synthetic fun copy$default (Lqbittorrent/models/MainData;JZLjava/util/Map;Ljava/util/List;Ljava/util/Map;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lqbittorrent/models/ServerState;ILjava/lang/Object;)Lqbittorrent/models/MainData;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategories ()Ljava/util/Map;
+	public final fun getCategoriesRemoved ()Ljava/util/List;
+	public final fun getFullUpdate ()Z
+	public final fun getRid ()J
+	public final fun getServerState ()Lqbittorrent/models/ServerState;
+	public final fun getTags ()Ljava/util/List;
+	public final fun getTagsRemoved ()Ljava/util/List;
+	public final fun getTorrents ()Ljava/util/Map;
+	public final fun getTorrentsRemoved ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/MainData$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/MainData$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/MainData;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/MainData;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/MainData$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/PeerLog {
+	public static final field Companion Lqbittorrent/models/PeerLog$Companion;
+	public fun <init> (ILjava/lang/String;JZLjava/lang/String;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (ILjava/lang/String;JZLjava/lang/String;)Lqbittorrent/models/PeerLog;
+	public static synthetic fun copy$default (Lqbittorrent/models/PeerLog;ILjava/lang/String;JZLjava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/PeerLog;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocked ()Z
+	public final fun getId ()I
+	public final fun getIp ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getTimestamp ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/PeerLog$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/PeerLog$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/PeerLog;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/PeerLog;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/PeerLog$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/PieceState : java/lang/Enum {
+	public static final field Companion Lqbittorrent/models/PieceState$Companion;
+	public static final field DONE Lqbittorrent/models/PieceState;
+	public static final field DOWNLOADING Lqbittorrent/models/PieceState;
+	public static final field MISSING Lqbittorrent/models/PieceState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lqbittorrent/models/PieceState;
+	public static fun values ()[Lqbittorrent/models/PieceState;
+}
+
+public final class qbittorrent/models/PieceState$Companion {
+	public final fun fromValue (I)Lqbittorrent/models/PieceState;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/RssArticle {
+	public static final field Companion Lqbittorrent/models/RssArticle$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Z
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)Lqbittorrent/models/RssArticle;
+	public static synthetic fun copy$default (Lqbittorrent/models/RssArticle;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/RssArticle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthor ()Ljava/lang/String;
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getDate ()Ljava/lang/String;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTorrentURL ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isRead ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/RssArticle$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/RssArticle$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/RssArticle;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/RssArticle;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/RssArticle$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/RssFeed : qbittorrent/models/RssItem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun component9 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/List;)Lqbittorrent/models/RssFeed;
+	public static synthetic fun copy$default (Lqbittorrent/models/RssFeed;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLjava/util/List;ILjava/lang/Object;)Lqbittorrent/models/RssFeed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArticles ()Ljava/util/List;
+	public final fun getHasError ()Z
+	public final fun getLastBuildDate ()Ljava/lang/String;
+	public fun getName ()Ljava/lang/String;
+	public fun getPath ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isLoading ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class qbittorrent/models/RssFolder : qbittorrent/models/RssItem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Lqbittorrent/models/RssFolder;
+	public static synthetic fun copy$default (Lqbittorrent/models/RssFolder;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lqbittorrent/models/RssFolder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun getName ()Ljava/lang/String;
+	public fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class qbittorrent/models/RssItem {
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getPath ()Ljava/lang/String;
+}
+
+public final class qbittorrent/models/RssItemParserKt {
+	public static final fun parseRssTree (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;)Ljava/util/List;
+	public static synthetic fun parseRssTree$default (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class qbittorrent/models/RssRule {
+	public static final field Companion Lqbittorrent/models/RssRule$Companion;
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;ZILjava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;ZILjava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Z
+	public final fun component7 ()I
+	public final fun component8 ()Ljava/lang/Boolean;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;ZILjava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlinx/serialization/json/JsonObject;)Lqbittorrent/models/RssRule;
+	public static synthetic fun copy$default (Lqbittorrent/models/RssRule;ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;ZILjava/lang/Boolean;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lqbittorrent/models/RssRule;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddPaused ()Ljava/lang/Boolean;
+	public final fun getAffectedFeeds ()Ljava/util/List;
+	public final fun getAssignedCategory ()Ljava/lang/String;
+	public final fun getEnabled ()Z
+	public final fun getEpisodeFilter ()Ljava/lang/String;
+	public final fun getIgnoreDays ()I
+	public final fun getMustContain ()Ljava/lang/String;
+	public final fun getMustNotContain ()Ljava/lang/String;
+	public final fun getSavePath ()Ljava/lang/String;
+	public final fun getSmartFilter ()Z
+	public final fun getTorrentContentLayout ()Ljava/lang/String;
+	public final fun getUseRegex ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/RssRule$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/RssRule$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/RssRule;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/RssRule;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/RssRule$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/RssRuleKt {
+	public static final fun applyEditsTo (Lqbittorrent/models/RssRule;Lqbittorrent/models/RssRule;)Lqbittorrent/models/RssRule;
+}
+
+public final class qbittorrent/models/SchedulerDays : java/lang/Enum {
+	public static final field Companion Lqbittorrent/models/SchedulerDays$Companion;
+	public static final field EVERY_DAY Lqbittorrent/models/SchedulerDays;
+	public static final field FRIDAY Lqbittorrent/models/SchedulerDays;
+	public static final field MONDAY Lqbittorrent/models/SchedulerDays;
+	public static final field SATURDAY Lqbittorrent/models/SchedulerDays;
+	public static final field SUNDAY Lqbittorrent/models/SchedulerDays;
+	public static final field THURSDAY Lqbittorrent/models/SchedulerDays;
+	public static final field TUESDAY Lqbittorrent/models/SchedulerDays;
+	public static final field WEDNESDAY Lqbittorrent/models/SchedulerDays;
+	public static final field WEEKDAY Lqbittorrent/models/SchedulerDays;
+	public static final field WEEKEND Lqbittorrent/models/SchedulerDays;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getValue ()I
+	public static fun valueOf (Ljava/lang/String;)Lqbittorrent/models/SchedulerDays;
+	public static fun values ()[Lqbittorrent/models/SchedulerDays;
+}
+
+public final class qbittorrent/models/SchedulerDays$Companion {
+	public final fun fromValue (I)Lqbittorrent/models/SchedulerDays;
+}
+
+public final class qbittorrent/models/SearchCategory {
+	public static final field Companion Lqbittorrent/models/SearchCategory$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lqbittorrent/models/SearchCategory;
+	public static synthetic fun copy$default (Lqbittorrent/models/SearchCategory;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/SearchCategory;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/SearchCategory$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/SearchCategory$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/SearchCategory;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/SearchCategory;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchCategory$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchPlugin {
+	public static final field Companion Lqbittorrent/models/SearchPlugin$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Z
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;)Lqbittorrent/models/SearchPlugin;
+	public static synthetic fun copy$default (Lqbittorrent/models/SearchPlugin;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/util/List;ILjava/lang/Object;)Lqbittorrent/models/SearchPlugin;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getFullName ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSupportedCategories ()Ljava/util/List;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/SearchPlugin$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/SearchPlugin$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/SearchPlugin;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/SearchPlugin;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchPlugin$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchResult {
+	public static final field Companion Lqbittorrent/models/SearchResult$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;JIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;)Lqbittorrent/models/SearchResult;
+	public static synthetic fun copy$default (Lqbittorrent/models/SearchResult;Ljava/lang/String;Ljava/lang/String;JIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;ILjava/lang/Object;)Lqbittorrent/models/SearchResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescrLink ()Ljava/lang/String;
+	public final fun getEngineName ()Ljava/lang/String;
+	public final fun getFileName ()Ljava/lang/String;
+	public final fun getFileSize ()J
+	public final fun getFileUrl ()Ljava/lang/String;
+	public final fun getNbLeechers ()I
+	public final fun getNbSeeders ()I
+	public final fun getPubDate ()Ljava/lang/Long;
+	public final fun getSiteUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/SearchResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/SearchResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/SearchResult;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/SearchResult;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchResultsPage {
+	public static final field Companion Lqbittorrent/models/SearchResultsPage$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun copy (Ljava/util/List;Ljava/lang/String;I)Lqbittorrent/models/SearchResultsPage;
+	public static synthetic fun copy$default (Lqbittorrent/models/SearchResultsPage;Ljava/util/List;Ljava/lang/String;IILjava/lang/Object;)Lqbittorrent/models/SearchResultsPage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResults ()Ljava/util/List;
+	public final fun getStatus ()Ljava/lang/String;
+	public final fun getTotal ()I
+	public fun hashCode ()I
+	public final fun isRunning ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/SearchResultsPage$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/SearchResultsPage$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/SearchResultsPage;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/SearchResultsPage;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/SearchResultsPage$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/ServerState {
+	public static final field Companion Lqbittorrent/models/ServerState$Companion;
+	public fun <init> (JJILqbittorrent/models/ConnectionStatus;IJJJJLjava/lang/String;IZLjava/lang/String;Ljava/lang/String;IIIIJJJIZLjava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()I
+	public final fun component12 ()Z
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()I
+	public final fun component16 ()I
+	public final fun component17 ()I
+	public final fun component18 ()I
+	public final fun component19 ()J
+	public final fun component2 ()J
+	public final fun component20 ()J
+	public final fun component21 ()J
+	public final fun component22 ()I
+	public final fun component23 ()Z
+	public final fun component24 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Lqbittorrent/models/ConnectionStatus;
+	public final fun component5 ()I
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (JJILqbittorrent/models/ConnectionStatus;IJJJJLjava/lang/String;IZLjava/lang/String;Ljava/lang/String;IIIIJJJIZLjava/lang/String;)Lqbittorrent/models/ServerState;
+	public static synthetic fun copy$default (Lqbittorrent/models/ServerState;JJILqbittorrent/models/ConnectionStatus;IJJJJLjava/lang/String;IZLjava/lang/String;Ljava/lang/String;IIIIJJJIZLjava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/ServerState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllTimeDownload ()J
+	public final fun getAllTimeUpload ()J
+	public final fun getAverageTimeInQueue ()I
+	public final fun getConnectionStatus ()Lqbittorrent/models/ConnectionStatus;
+	public final fun getDhtNodes ()I
+	public final fun getDlInfoData ()J
+	public final fun getDlInfoSpeed ()J
+	public final fun getDlRateLimit ()J
+	public final fun getFreeSpace ()J
+	public final fun getGlobalShareRatio ()Ljava/lang/String;
+	public final fun getQueuedIoJobs ()I
+	public final fun getQueueing ()Z
+	public final fun getReadCacheHits ()Ljava/lang/String;
+	public final fun getReadCacheOverload ()Ljava/lang/String;
+	public final fun getRefreshInterval ()I
+	public final fun getSessionWaste ()J
+	public final fun getTotalBuffersSize ()I
+	public final fun getTotalPeerConnections ()I
+	public final fun getTotalQueuedSize ()I
+	public final fun getUpInfoData ()J
+	public final fun getUpInfoSpeed ()J
+	public final fun getUpRateLimit ()I
+	public final fun getUseAltSpeedLimits ()Z
+	public final fun getWriteCacheOverload ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/ServerState$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/ServerState$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/ServerState;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/ServerState;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/ServerState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Torrent {
+	public static final field Companion Lqbittorrent/models/Torrent$Companion;
+	public fun <init> (JJZFLjava/lang/String;JJLjava/lang/String;JJFFJZZLjava/lang/String;JLjava/lang/String;FJLjava/lang/String;IIIIIFFFLjava/lang/String;JJJZJLqbittorrent/models/Torrent$State;ZLjava/util/List;JJJLjava/lang/String;JJJJ)V
+	public synthetic fun <init> (JJZFLjava/lang/String;JJLjava/lang/String;JJFFJZZLjava/lang/String;JLjava/lang/String;FJLjava/lang/String;IIIIIFFFLjava/lang/String;JJJZJLqbittorrent/models/Torrent$State;ZLjava/util/List;JJJLjava/lang/String;JJJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component10 ()J
+	public final fun component11 ()F
+	public final fun component12 ()F
+	public final fun component13 ()J
+	public final fun component14 ()Z
+	public final fun component15 ()Z
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()J
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()F
+	public final fun component2 ()J
+	public final fun component20 ()J
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()I
+	public final fun component23 ()I
+	public final fun component24 ()I
+	public final fun component25 ()I
+	public final fun component26 ()I
+	public final fun component27 ()F
+	public final fun component28 ()F
+	public final fun component29 ()F
+	public final fun component3 ()Z
+	public final fun component30 ()Ljava/lang/String;
+	public final fun component31 ()J
+	public final fun component32 ()J
+	public final fun component33 ()J
+	public final fun component34 ()Z
+	public final fun component35 ()J
+	public final fun component36 ()Lqbittorrent/models/Torrent$State;
+	public final fun component37 ()Z
+	public final fun component38 ()Ljava/util/List;
+	public final fun component39 ()J
+	public final fun component4 ()F
+	public final fun component40 ()J
+	public final fun component41 ()J
+	public final fun component42 ()Ljava/lang/String;
+	public final fun component43 ()J
+	public final fun component44 ()J
+	public final fun component45 ()J
+	public final fun component46 ()J
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()J
+	public final fun copy (JJZFLjava/lang/String;JJLjava/lang/String;JJFFJZZLjava/lang/String;JLjava/lang/String;FJLjava/lang/String;IIIIIFFFLjava/lang/String;JJJZJLqbittorrent/models/Torrent$State;ZLjava/util/List;JJJLjava/lang/String;JJJJ)Lqbittorrent/models/Torrent;
+	public static synthetic fun copy$default (Lqbittorrent/models/Torrent;JJZFLjava/lang/String;JJLjava/lang/String;JJFFJZZLjava/lang/String;JLjava/lang/String;FJLjava/lang/String;IIIIIFFFLjava/lang/String;JJJZJLqbittorrent/models/Torrent$State;ZLjava/util/List;JJJLjava/lang/String;JJJJIILjava/lang/Object;)Lqbittorrent/models/Torrent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddedOn ()J
+	public final fun getAmountLeft ()J
+	public final fun getAutoTmm ()Z
+	public final fun getAvailability ()F
+	public final fun getCategory ()Ljava/lang/String;
+	public final fun getCompleted ()J
+	public final fun getCompletedOn ()J
+	public final fun getConnectedLeechers ()I
+	public final fun getConnectedSeeds ()I
+	public final fun getContentPath ()Ljava/lang/String;
+	public final fun getDlLimit ()J
+	public final fun getDlspeed ()J
+	public final fun getDownloaded ()F
+	public final fun getDownloadedSession ()F
+	public final fun getEta ()J
+	public final fun getFirstLastPiecePriority ()Z
+	public final fun getForceStart ()Z
+	public final fun getHash ()Ljava/lang/String;
+	public final fun getInactiveSeedingTimeLimit ()J
+	public final fun getLastActivity ()J
+	public final fun getLeechersInSwarm ()I
+	public final fun getMagnetUri ()Ljava/lang/String;
+	public final fun getMaxRatio ()F
+	public final fun getMaxSeedingTime ()J
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPriority ()I
+	public final fun getProgress ()F
+	public final fun getRatio ()F
+	public final fun getRatioLimit ()F
+	public final fun getSavePath ()Ljava/lang/String;
+	public final fun getSeedingTime ()J
+	public final fun getSeedingTimeLimit ()J
+	public final fun getSeedsInSwarm ()I
+	public final fun getSeenCompleted ()J
+	public final fun getSequentialDownload ()Z
+	public final fun getSize ()J
+	public final fun getState ()Lqbittorrent/models/Torrent$State;
+	public final fun getSuperSeeding ()Z
+	public final fun getTags ()Ljava/util/List;
+	public final fun getTimeActive ()J
+	public final fun getTotalSize ()J
+	public final fun getTracker ()Ljava/lang/String;
+	public final fun getUploadLimit ()J
+	public final fun getUploadSpeed ()J
+	public final fun getUploaded ()J
+	public final fun getUploadedSession ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/Torrent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/Torrent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/Torrent;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/Torrent;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Torrent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Torrent$State : java/lang/Enum {
+	public static final field ALLOCATING Lqbittorrent/models/Torrent$State;
+	public static final field CHECKING_DL Lqbittorrent/models/Torrent$State;
+	public static final field CHECKING_RESUME_DATA Lqbittorrent/models/Torrent$State;
+	public static final field CHECKING_UP Lqbittorrent/models/Torrent$State;
+	public static final field Companion Lqbittorrent/models/Torrent$State$Companion;
+	public static final field DOWNLOADING Lqbittorrent/models/Torrent$State;
+	public static final field ERROR Lqbittorrent/models/Torrent$State;
+	public static final field FORCED_DL Lqbittorrent/models/Torrent$State;
+	public static final field FORCED_META_DL Lqbittorrent/models/Torrent$State;
+	public static final field FORCED_UP Lqbittorrent/models/Torrent$State;
+	public static final field META_DL Lqbittorrent/models/Torrent$State;
+	public static final field MISSING_FILES Lqbittorrent/models/Torrent$State;
+	public static final field MOVING Lqbittorrent/models/Torrent$State;
+	public static final field PAUSED_DL Lqbittorrent/models/Torrent$State;
+	public static final field PAUSED_UP Lqbittorrent/models/Torrent$State;
+	public static final field QUEUED_DL Lqbittorrent/models/Torrent$State;
+	public static final field QUEUED_UP Lqbittorrent/models/Torrent$State;
+	public static final field STALLED_DL Lqbittorrent/models/Torrent$State;
+	public static final field STALLED_UP Lqbittorrent/models/Torrent$State;
+	public static final field STOPPED_DL Lqbittorrent/models/Torrent$State;
+	public static final field STOPPED_UP Lqbittorrent/models/Torrent$State;
+	public static final field UNKNOWN Lqbittorrent/models/Torrent$State;
+	public static final field UPLOADING Lqbittorrent/models/Torrent$State;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lqbittorrent/models/Torrent$State;
+	public static fun values ()[Lqbittorrent/models/Torrent$State;
+}
+
+public final class qbittorrent/models/Torrent$State$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentFile {
+	public static final field Companion Lqbittorrent/models/TorrentFile$Companion;
+	public fun <init> (ILjava/lang/String;JFILjava/lang/Boolean;Ljava/util/List;F)V
+	public synthetic fun <init> (ILjava/lang/String;JFILjava/lang/Boolean;Ljava/util/List;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()F
+	public final fun component5 ()I
+	public final fun component6 ()Ljava/lang/Boolean;
+	public final fun component7 ()Ljava/util/List;
+	public final fun component8 ()F
+	public final fun copy (ILjava/lang/String;JFILjava/lang/Boolean;Ljava/util/List;F)Lqbittorrent/models/TorrentFile;
+	public static synthetic fun copy$default (Lqbittorrent/models/TorrentFile;ILjava/lang/String;JFILjava/lang/Boolean;Ljava/util/List;FILjava/lang/Object;)Lqbittorrent/models/TorrentFile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailability ()F
+	public final fun getIndex ()I
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPieceRange ()Ljava/util/List;
+	public final fun getPriority ()I
+	public final fun getProgress ()F
+	public final fun getSize ()J
+	public fun hashCode ()I
+	public final fun isSeeding ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/TorrentFile$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/TorrentFile$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/TorrentFile;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/TorrentFile;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentFile$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentFileKt {
+	public static final fun withIndexes (Ljava/util/List;)Ljava/util/List;
+}
+
+public final class qbittorrent/models/TorrentFilter : java/lang/Enum {
+	public static final field ACTIVE Lqbittorrent/models/TorrentFilter;
+	public static final field ALL Lqbittorrent/models/TorrentFilter;
+	public static final field COMPLETED Lqbittorrent/models/TorrentFilter;
+	public static final field DOWNLOADING Lqbittorrent/models/TorrentFilter;
+	public static final field INACTIVE Lqbittorrent/models/TorrentFilter;
+	public static final field PAUSED Lqbittorrent/models/TorrentFilter;
+	public static final field RESUMED Lqbittorrent/models/TorrentFilter;
+	public static final field STALLED Lqbittorrent/models/TorrentFilter;
+	public static final field STALLED_DOWNLOADING Lqbittorrent/models/TorrentFilter;
+	public static final field STALLED_UPLOADING Lqbittorrent/models/TorrentFilter;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lqbittorrent/models/TorrentFilter;
+	public static fun values ()[Lqbittorrent/models/TorrentFilter;
+}
+
+public final class qbittorrent/models/TorrentPeer {
+	public static final field Companion Lqbittorrent/models/TorrentPeer$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IFFJJ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IFFJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()I
+	public final fun component12 ()F
+	public final fun component13 ()F
+	public final fun component14 ()J
+	public final fun component15 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IFFJJ)Lqbittorrent/models/TorrentPeer;
+	public static synthetic fun copy$default (Lqbittorrent/models/TorrentPeer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IFFJJILjava/lang/Object;)Lqbittorrent/models/TorrentPeer;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClient ()Ljava/lang/String;
+	public final fun getConnection ()Ljava/lang/String;
+	public final fun getCountry ()Ljava/lang/String;
+	public final fun getCountryCode ()Ljava/lang/String;
+	public final fun getDlSpeed ()J
+	public final fun getDownloaded ()J
+	public final fun getFiles ()Ljava/lang/String;
+	public final fun getFlags ()Ljava/lang/String;
+	public final fun getFlagsDesc ()Ljava/lang/String;
+	public final fun getIp ()Ljava/lang/String;
+	public final fun getPort ()I
+	public final fun getProgress ()F
+	public final fun getRelevance ()F
+	public final fun getUpSpeed ()J
+	public final fun getUploaded ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/TorrentPeer$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/TorrentPeer$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/TorrentPeer;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/TorrentPeer;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentPeer$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentPeers {
+	public static final field Companion Lqbittorrent/models/TorrentPeers$Companion;
+	public fun <init> ()V
+	public fun <init> (ZIZLjava/util/Map;Ljava/util/List;)V
+	public synthetic fun <init> (ZIZLjava/util/Map;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()I
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/util/Map;
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (ZIZLjava/util/Map;Ljava/util/List;)Lqbittorrent/models/TorrentPeers;
+	public static synthetic fun copy$default (Lqbittorrent/models/TorrentPeers;ZIZLjava/util/Map;Ljava/util/List;ILjava/lang/Object;)Lqbittorrent/models/TorrentPeers;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFullUpdate ()Z
+	public final fun getPeers ()Ljava/util/Map;
+	public final fun getPeersRemoved ()Ljava/util/List;
+	public final fun getRid ()I
+	public final fun getShowFlags ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/TorrentPeers$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/TorrentPeers$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/TorrentPeers;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/TorrentPeers;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentPeers$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentProperties {
+	public static final field Companion Lqbittorrent/models/TorrentProperties$Companion;
+	public fun <init> (Ljava/lang/String;JJLjava/lang/String;JJJJJJJJJIIFJJLjava/lang/String;JJJJIIIIJIIJJJLjava/lang/Boolean;)V
+	public synthetic fun <init> (Ljava/lang/String;JJLjava/lang/String;JJJJJJJJJIIFJJLjava/lang/String;JJJJIIIIJIIJJJLjava/lang/Boolean;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()J
+	public final fun component11 ()J
+	public final fun component12 ()J
+	public final fun component13 ()J
+	public final fun component14 ()I
+	public final fun component15 ()I
+	public final fun component16 ()F
+	public final fun component17 ()J
+	public final fun component18 ()J
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component20 ()J
+	public final fun component21 ()J
+	public final fun component22 ()J
+	public final fun component23 ()J
+	public final fun component24 ()I
+	public final fun component25 ()I
+	public final fun component26 ()I
+	public final fun component27 ()I
+	public final fun component28 ()J
+	public final fun component29 ()I
+	public final fun component3 ()J
+	public final fun component30 ()I
+	public final fun component31 ()J
+	public final fun component32 ()J
+	public final fun component33 ()J
+	public final fun component34 ()Ljava/lang/Boolean;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (Ljava/lang/String;JJLjava/lang/String;JJJJJJJJJIIFJJLjava/lang/String;JJJJIIIIJIIJJJLjava/lang/Boolean;)Lqbittorrent/models/TorrentProperties;
+	public static synthetic fun copy$default (Lqbittorrent/models/TorrentProperties;Ljava/lang/String;JJLjava/lang/String;JJJJJJJJJIIFJJLjava/lang/String;JJJJIIIIJIIJJJLjava/lang/Boolean;IILjava/lang/Object;)Lqbittorrent/models/TorrentProperties;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdditionDate ()J
+	public final fun getComment ()Ljava/lang/String;
+	public final fun getCompletionDate ()J
+	public final fun getCreatedBy ()Ljava/lang/String;
+	public final fun getCreationDate ()J
+	public final fun getDlLimit ()J
+	public final fun getDlSpeed ()J
+	public final fun getDlSpeedAvg ()J
+	public final fun getEta ()J
+	public final fun getLastSeen ()J
+	public final fun getNbConnections ()I
+	public final fun getNbConnectionsLimit ()I
+	public final fun getPeers ()I
+	public final fun getPeersTotal ()I
+	public final fun getPieceSize ()J
+	public final fun getPiecesHave ()I
+	public final fun getPiecesNum ()I
+	public final fun getReannounce ()J
+	public final fun getSavePath ()Ljava/lang/String;
+	public final fun getSeedingTime ()J
+	public final fun getSeeds ()I
+	public final fun getSeedsTotal ()I
+	public final fun getShareRatio ()F
+	public final fun getTimeElapsed ()J
+	public final fun getTotalDownloaded ()J
+	public final fun getTotalDownloadedSession ()J
+	public final fun getTotalSize ()J
+	public final fun getTotalUploaded ()J
+	public final fun getTotalUploadedSession ()J
+	public final fun getTotalWasted ()J
+	public final fun getUpLimit ()J
+	public final fun getUpSpeed ()J
+	public final fun getUpSpeedAvg ()J
+	public fun hashCode ()I
+	public final fun isPrivate ()Ljava/lang/Boolean;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/TorrentProperties$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/TorrentProperties$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/TorrentProperties;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/TorrentProperties;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentProperties$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentTracker {
+	public static final field Companion Lqbittorrent/models/TorrentTracker$Companion;
+	public fun <init> (Ljava/lang/String;IIIIIILjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;IIIIIILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;IIIIIILjava/lang/String;)Lqbittorrent/models/TorrentTracker;
+	public static synthetic fun copy$default (Lqbittorrent/models/TorrentTracker;Ljava/lang/String;IIIIIILjava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/TorrentTracker;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMsg ()Ljava/lang/String;
+	public final fun getNumDownloaded ()I
+	public final fun getNumLeeches ()I
+	public final fun getNumPeers ()I
+	public final fun getNumSeeds ()I
+	public final fun getStatus ()I
+	public final fun getTier ()I
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/TorrentTracker$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/TorrentTracker$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/TorrentTracker;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/TorrentTracker;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/TorrentTracker$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Webseed {
+	public static final field Companion Lqbittorrent/models/Webseed$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lqbittorrent/models/Webseed;
+	public static synthetic fun copy$default (Lqbittorrent/models/Webseed;Ljava/lang/String;ILjava/lang/Object;)Lqbittorrent/models/Webseed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class qbittorrent/models/Webseed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lqbittorrent/models/Webseed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lqbittorrent/models/Webseed;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lqbittorrent/models/Webseed;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class qbittorrent/models/Webseed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
