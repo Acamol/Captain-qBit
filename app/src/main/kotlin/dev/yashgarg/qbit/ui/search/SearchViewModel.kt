@@ -6,7 +6,7 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.yashgarg.qbit.common.R as CommonR
-import dev.yashgarg.qbit.data.QbitRepository
+import dev.yashgarg.qbit.data.SearchRepository
 import dev.yashgarg.qbit.data.manager.PendingTorrentIntent
 import dev.yashgarg.qbit.ui.common.StatusViewModel
 import io.ktor.http.HttpStatusCode
@@ -33,7 +33,7 @@ import qbittorrent.models.SearchResult
 class SearchViewModel
 @Inject
 constructor(
-    private val repository: QbitRepository,
+    private val repository: SearchRepository,
     private val pendingTorrent: PendingTorrentIntent,
     application: Application,
 ) : StatusViewModel(application) {

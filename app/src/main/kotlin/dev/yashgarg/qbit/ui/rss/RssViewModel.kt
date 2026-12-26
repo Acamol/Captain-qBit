@@ -13,6 +13,7 @@ import com.github.michaelbull.result.onOk
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.QbitRepository
+import dev.yashgarg.qbit.data.RssRepository
 import dev.yashgarg.qbit.data.manager.ClientManager
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.ui.common.StatusViewModel
@@ -47,6 +48,7 @@ class RssViewModel
 @Inject
 constructor(
     private val repository: QbitRepository,
+    private val rssRepository: RssRepository,
     savedStateHandle: SavedStateHandle,
     application: Application,
     prefsStore: DataStore<AppPreferences>,
@@ -68,17 +70,17 @@ constructor(
     init {
         refresh()
         viewModelScope.launch {
-            repository.getRssRefreshInterval().onOk { minutes ->
+            rssRepository.getRssRefreshInterval().onOk { minutes ->
                 _uiState.update { it.copy(refreshIntervalMinutes = minutes) }
             }
         }
         viewModelScope.launch {
-            repository.getRssProcessingEnabled().onOk { enabled ->
+            rssRepository.getRssProcessingEnabled().onOk { enabled ->
                 _uiState.update { it.copy(rssProcessingEnabled = enabled) }
             }
         }
         viewModelScope.launch {
-            repository.getRssAutoDownloadingEnabled().onOk { enabled ->
+            rssRepository.getRssAutoDownloadingEnabled().onOk { enabled ->
                 _uiState.update { it.copy(rssAutoDownloadingEnabled = enabled) }
             }
         }
@@ -117,7 +119,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_processing_update_failure),
             onSuccess = { _uiState.update { it.copy(rssProcessingEnabled = enabled) } },
         ) {
-            repository.setRssProcessingEnabled(enabled)
+            rssRepository.setRssProcessingEnabled(enabled)
         }
     }
 
@@ -127,7 +129,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_auto_downloading_update_failure),
             onSuccess = { _uiState.update { it.copy(rssAutoDownloadingEnabled = enabled) } },
         ) {
-            repository.setRssAutoDownloadingEnabled(enabled)
+            rssRepository.setRssAutoDownloadingEnabled(enabled)
         }
     }
 
@@ -141,7 +143,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_interval_update_failure),
             onSuccess = { _uiState.update { it.copy(refreshIntervalMinutes = minutes) } },
         ) {
-            repository.setRssRefreshInterval(minutes)
+            rssRepository.setRssRefreshInterval(minutes)
         }
     }
 
@@ -153,7 +155,7 @@ constructor(
         itemsJob?.cancel()
         _uiState.update { it.copy(itemsLoad = it.itemsLoad.reloading()) }
         itemsJob = viewModelScope.launch {
-            val result = repository.getRssItems()
+            val result = rssRepository.getRssItems()
             ensureActive()
             result
                 .onOk { items ->
@@ -171,7 +173,7 @@ constructor(
         rulesJob?.cancel()
         _uiState.update { it.copy(rulesLoad = it.rulesLoad.reloading()) }
         rulesJob = viewModelScope.launch {
-            val result = repository.getRssRules()
+            val result = rssRepository.getRssRules()
             ensureActive()
             result
                 .onOk { rules ->
@@ -191,7 +193,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_add_folder_failure),
             onSuccess = { refreshItems() },
         ) {
-            repository.addRssFolder(path)
+            rssRepository.addRssFolder(path)
         }
     }
 
@@ -201,7 +203,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_add_feed_failure),
             onSuccess = { refreshItems() },
         ) {
-            repository.addRssFeed(url, path)
+            rssRepository.addRssFeed(url, path)
         }
     }
 
@@ -211,14 +213,14 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_remove_item_failure),
             onSuccess = { refreshItems() },
         ) {
-            repository.removeRssItem(itemPath)
+            rssRepository.removeRssItem(itemPath)
         }
     }
 
     /** No success toast - drag-to-move already shows the item in its new spot. */
     fun moveItem(itemPath: String, destPath: String) {
         viewModelScope.launch {
-            repository
+            rssRepository
                 .moveRssItem(itemPath, destPath)
                 .onOk { refreshItems() }
                 .onErr {
@@ -236,7 +238,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_mark_read_failure),
             onSuccess = { refreshItems() },
         ) {
-            repository.markRssItemAsRead(itemPath, articleId)
+            rssRepository.markRssItemAsRead(itemPath, articleId)
         }
     }
 
@@ -254,7 +256,7 @@ constructor(
         ) {
             var firstError: Throwable? = null
             _uiState.value.items.flattenFeeds().forEach { feed ->
-                repository.markRssItemAsRead(feed.path).onErr { firstError = firstError ?: it }
+                rssRepository.markRssItemAsRead(feed.path).onErr { firstError = firstError ?: it }
             }
             firstError?.let { Err(it) } ?: Ok(Unit)
         }
@@ -266,7 +268,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_refresh_item_failure),
             onSuccess = { refreshItems() },
         ) {
-            repository.refreshRssItem(itemPath)
+            rssRepository.refreshRssItem(itemPath)
         }
     }
 
@@ -300,7 +302,7 @@ constructor(
         ) {
             // History can advance while an editor is open. Re-read before the replacing POST so
             // we only change the fields the user edited (or enabled for the list switch).
-            repository.getRssRules().andThen { rules ->
+            rssRepository.getRssRules().andThen { rules ->
                 val latest = rules[ruleName]
                 val rule =
                     when {
@@ -308,7 +310,7 @@ constructor(
                         !creating && latest != null -> draft.applyEditsTo(latest)
                         else -> null
                     }
-                if (rule != null) repository.setRssRule(ruleName, rule)
+                if (rule != null) rssRepository.setRssRule(ruleName, rule)
                 else {
                     _uiState.update { it.copy(rules = rules) }
                     Err(IllegalStateException("Rule changed before save"))
@@ -323,7 +325,7 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_rename_rule_failure),
             onSuccess = { refreshRules() },
         ) {
-            repository.renameRssRule(ruleName, newRuleName)
+            rssRepository.renameRssRule(ruleName, newRuleName)
         }
     }
 
@@ -333,13 +335,13 @@ constructor(
             failureMessage = getString(CommonR.string.status_rss_remove_rule_failure),
             onSuccess = { refreshRules() },
         ) {
-            repository.removeRssRule(ruleName)
+            rssRepository.removeRssRule(ruleName)
         }
     }
 
     fun loadMatchingArticles(ruleName: String, onResult: (Map<String, List<String>>?) -> Unit) {
         viewModelScope.launch {
-            repository.getRssMatchingArticles(ruleName).onOk(onResult).onErr {
+            rssRepository.getRssMatchingArticles(ruleName).onOk(onResult).onErr {
                 onResult(null)
                 emitStatus(it.friendlyMessage())
             }

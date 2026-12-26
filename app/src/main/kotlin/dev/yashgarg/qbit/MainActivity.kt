@@ -68,6 +68,8 @@ import dev.yashgarg.qbit.utils.CrashHandler
 import dev.yashgarg.qbit.utils.GitHubIssueLink
 import dev.yashgarg.qbit.utils.LocalizedContext
 import dev.yashgarg.qbit.utils.WindowPrivacy
+import dev.yashgarg.qbit.utils.extractSharedTorrentLink
+import dev.yashgarg.qbit.utils.holdStartupDraw
 import dev.yashgarg.qbit.utils.rememberCopyToClipboard
 import dev.yashgarg.qbit.widget.StatusWidget
 import dev.yashgarg.qbit.widget.StatusWidgetUpdater
@@ -92,6 +94,9 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var pendingTorrentIntent: PendingTorrentIntent
     @Inject lateinit var appLockManager: AppLockManager
 
+    private val startup: StartupGate
+        get() = (application as QbitApplication).startup
+
     private val backupViewModel by viewModels<BackupViewModel>()
     private val whatsNewViewModel by viewModels<WhatsNewViewModel>()
 
@@ -115,6 +120,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        holdStartupDraw(startup)
         val launchIntent = intent
 
         if (savedInstanceState == null) appLockManager.onAppOpened()
@@ -125,6 +131,8 @@ class MainActivity : AppCompatActivity() {
         applyPrivacyFlags(appLockManager.windowPrivacy.value)
 
         setContent {
+            val ready by startup.ready.collectAsStateWithLifecycle()
+            if (!ready) return@setContent
             val dynamicColorsFlow = remember { appPrefsStore.data.map { it.dynamicColors } }
             val dynamicColors by dynamicColorsFlow.collectAsStateWithLifecycle(initialValue = false)
             val locked by appLockManager.locked.collectAsStateWithLifecycle()
@@ -348,6 +356,7 @@ class MainActivity : AppCompatActivity() {
         // seen, but this observer lives on the activity and survives that. Dynamic colors are read
         // reactively by the Compose theme (see setContent), so no activity recreate is needed.
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 appPrefsStore.data
                     .map { it.themeMode }
@@ -370,6 +379,7 @@ class MainActivity : AppCompatActivity() {
         // stored value on startup would undo that choice on every launch. The Settings picker
         // applies its own selection directly and doesn't rely on this.
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 appPrefsStore.data
                     .map { it.languageTag }
@@ -395,6 +405,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 backupViewModel.backupEvents.collect { event ->
                     when (event) {
@@ -411,6 +422,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 // Re-run whenever a notification pref changes too, so enabling a toggle in Settings
                 // actually (re)starts the status worker — not only on the Activity's first resume
@@ -468,12 +480,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 appLockManager.windowPrivacy.collect(::applyPrivacyFlags)
             }
         }
 
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 if (appLockManager.disableIfUnavailable()) {
                     Toast.makeText(
@@ -486,11 +500,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // A lock engaging while the app is on screen. Being shown while locked is covered in
-        // onStart, which comes before this collector sees the current value.
+        // Check the current lock state when startup completes or the activity returns.
         lifecycleScope.launch {
+            startup.awaitReady()
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                appLockManager.locked.drop(1).collect { locked ->
+                appLockManager.locked.collect { locked ->
                     if (locked) showLockScreen()
                 }
             }
@@ -520,19 +534,15 @@ class MainActivity : AppCompatActivity() {
             pendingShortcut = savedInstanceState.getString(STATE_PENDING_SHORTCUT)
         }
         // Republished each launch so the labels follow a change of the in-app language.
-        AppShortcuts.publish(this)
+        lifecycleScope.launch {
+            startup.awaitReady()
+            AppShortcuts.publish(this@MainActivity)
+        }
         // The widget picker previews too, which an app update clears.
         lifecycleScope.launch(Dispatchers.Default) {
+            startup.awaitReady()
             StatusWidget.publishPreviews(applicationContext)
         }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        // Covered by the lock screen whenever it's shown while locked: on the app's return, a fresh
-        // start, or an opened file or link bringing it forward. Started here, as early as the app
-        // can, to keep the moment before it covers the app short.
-        if (appLockManager.locked.value) showLockScreen()
     }
 
     override fun onStop() {
@@ -567,6 +577,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun whenUnlocked(block: () -> Unit) {
         lifecycleScope.launch {
+            startup.awaitReady()
             lifecycle.withResumed {}
             appLockManager.locked.first { !it }
             block()
@@ -582,20 +593,37 @@ class MainActivity : AppCompatActivity() {
      */
     private fun openWhenUnlocked(intent: Intent, broughtForward: Boolean) {
         val uri = intent.data
-        if (intent.action != Intent.ACTION_VIEW || uri == null) return
+        if (
+            intent.action != Intent.ACTION_SEND &&
+                (intent.action != Intent.ACTION_VIEW || uri == null)
+        )
+            return
         pendingView = intent
         pendingViewBroughtForward = broughtForward
         // Asked once: it queries the file's provider.
-        val isBackup = isBackupUri(uri)
+        val isBackup = intent.action == Intent.ACTION_VIEW && uri != null && isBackupUri(uri)
         if (isBackup) backupViewModel.awaitFile()
         whenUnlocked {
             if (pendingView === intent) pendingView = null
             // Anything that isn't a backup is a torrent, handed to ServerScreen via
             // PendingTorrentIntent.
-            if (isBackup) {
+            if (isBackup && uri != null) {
                 openBackup(intent, uri)
-            } else if (handleTorrentViewIntent(intent) && broughtForward) {
-                appNavigator.navigate(NavCommand.PopToServer)
+            } else {
+                val link =
+                    when (intent.action) {
+                        Intent.ACTION_VIEW -> uri?.toString()
+                        Intent.ACTION_SEND ->
+                            extractSharedTorrentLink(intent.getCharSequenceExtra(Intent.EXTRA_TEXT))
+                        else -> null
+                    }
+                if (link != null) {
+                    pendingTorrentIntent.offer(link)
+                    if (broughtForward) appNavigator.navigate(NavCommand.PopToServer)
+                } else {
+                    Toast.makeText(this, CommonR.string.invalid_magnet_link, Toast.LENGTH_SHORT)
+                        .show()
+                }
             }
         }
     }
@@ -640,14 +668,6 @@ class MainActivity : AppCompatActivity() {
             }
             AppShortcuts.ACTION_RSS -> appNavigator.navigate(NavCommand.OpenRss)
         }
-    }
-
-    /** Offers a non-backup VIEW intent's URI to [pendingTorrentIntent]. Returns true if it did. */
-    private fun handleTorrentViewIntent(intent: Intent): Boolean {
-        val uri = intent.data
-        if (intent.action != Intent.ACTION_VIEW || uri == null) return false
-        pendingTorrentIntent.offer(uri.toString())
-        return true
     }
 
     // "Press back twice to exit" at the navigation root (invoked by QbitNavHost's BackHandler).

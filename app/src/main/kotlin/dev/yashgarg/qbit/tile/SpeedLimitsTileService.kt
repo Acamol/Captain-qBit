@@ -6,6 +6,7 @@ import android.service.quicksettings.TileService
 import android.util.Log
 import androidx.datastore.core.DataStore
 import dagger.hilt.android.AndroidEntryPoint
+import dev.yashgarg.qbit.QbitApplication
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.daos.ConfigDao
 import dev.yashgarg.qbit.data.manager.ClientManager
@@ -38,39 +39,42 @@ class SpeedLimitsTileService : TileService() {
         listeningScope?.cancel()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         listeningScope = scope
-        val servers =
-            combine(configDao.getConfigs(), prefsStore.data) { configs, prefs ->
-                    configs.activeServer(prefs.activeServerId)
-                }
-                .distinctUntilChanged()
-        val tileController =
-            SpeedLimitsTileController(
-                scope = scope,
-                servers =
-                    servers.map { config ->
-                        config?.let { TileServer(it.configId, it.serverName) }
-                    },
-                connect = { server ->
-                    val client =
-                        clientManager.createClientForServer(server.id)
-                            ?: error("Selected server is no longer available")
-                    object : SpeedLimitsConnection {
-                        override suspend fun readMode(): Boolean =
-                            when (val mode = client.getSpeedLimitsMode()) {
-                                0 -> false
-                                1 -> true
-                                else -> error("Invalid speed limits mode: $mode")
-                            }
-
-                        override suspend fun toggle() = client.toggleSpeedLimitsMode()
-
-                        override fun close() = client.close()
+        scope.launch {
+            (application as QbitApplication).startup.awaitReady()
+            val servers =
+                combine(configDao.getConfigs(), prefsStore.data) { configs, prefs ->
+                        configs.activeServer(prefs.activeServerId)
                     }
-                },
-                onError = { Log.w(TAG, "Failed to update speed limits tile", it) },
-            )
-        controller = tileController
-        scope.launch { tileController.state.collect(::render) }
+                    .distinctUntilChanged()
+            val tileController =
+                SpeedLimitsTileController(
+                    scope = scope,
+                    servers =
+                        servers.map { config ->
+                            config?.let { TileServer(it.configId, it.serverName) }
+                        },
+                    connect = { server ->
+                        val client =
+                            clientManager.createClientForServer(server.id)
+                                ?: error("Selected server is no longer available")
+                        object : SpeedLimitsConnection {
+                            override suspend fun readMode(): Boolean =
+                                when (val mode = client.getSpeedLimitsMode()) {
+                                    0 -> false
+                                    1 -> true
+                                    else -> error("Invalid speed limits mode: $mode")
+                                }
+
+                            override suspend fun toggle() = client.toggleSpeedLimitsMode()
+
+                            override fun close() = client.close()
+                        }
+                    },
+                    onError = { Log.w(TAG, "Failed to update speed limits tile", it) },
+                )
+            controller = tileController
+            tileController.state.collect(::render)
+        }
     }
 
     override fun onClick() {

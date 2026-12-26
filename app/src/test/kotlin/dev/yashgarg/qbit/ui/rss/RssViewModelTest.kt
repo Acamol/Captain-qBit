@@ -113,6 +113,7 @@ class RssViewModelTest {
     private fun viewModel(editingName: String? = null) =
         RssViewModel(
                 repository,
+                repository,
                 SavedStateHandle(mapOf(Routes.ARG_RSS_RULE_NAME to editingName)),
                 application,
                 prefsStore,

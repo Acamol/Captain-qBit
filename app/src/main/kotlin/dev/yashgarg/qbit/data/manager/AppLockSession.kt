@@ -71,6 +71,10 @@ data class AppLockSettings(
  * A new session starts locked when the lock is on, so a fresh start of the app always asks.
  */
 class AppLockSession(initial: AppLockSettings, private val now: () -> Long) {
+    internal companion object {
+        fun pendingStartup(now: () -> Long) = AppLockSession(AppLockSettings(true, 0, true), now)
+    }
+
     private val _locked = MutableStateFlow(initial.enabled)
     val locked: StateFlow<Boolean> = _locked.asStateFlow()
 

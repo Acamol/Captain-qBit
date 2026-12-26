@@ -268,6 +268,7 @@ private fun rssTreeStyle(controller: RssDragController): BonsaiStyle<RssItem> {
     val nestTargetColor = MaterialTheme.colorScheme.primaryContainer
     val siblingTargetColor = MaterialTheme.colorScheme.secondaryContainer
     return BonsaiStyle(
+        minimumScrollableNodeWidth = 240.dp,
         toggleIconSize = 20.dp,
         toggleIconColorFilter = iconTint,
         toggleIconExpandedContentDescription =
