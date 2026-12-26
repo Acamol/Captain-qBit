@@ -38,7 +38,7 @@ class ClientSettingsTest {
             }
         val manager =
             mock<ClientManager> {
-                onBlocking { checkAndGetClient() }.doReturn(first, replacement)
+                on { checkAndGetClient() }.doReturn(first, replacement)
             }
         val repository = QbitRepository(manager)
         val before = requireNotNull(repository.forCurrentClient())

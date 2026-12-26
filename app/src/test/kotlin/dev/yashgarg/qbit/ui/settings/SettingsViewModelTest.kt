@@ -73,16 +73,16 @@ class SettingsViewModelTest {
     @Before
     fun setUp() = runTest {
         repository = mock {
-            onBlocking { getAutoTmmEnabled() } doReturn Ok(true)
-            onBlocking { getRssRefreshInterval() } doReturn Ok(30)
-            onBlocking { getRssMaxArticlesPerFeed() } doReturn Ok(50)
-            onBlocking { getRssProcessingEnabled() } doReturn Ok(true)
-            onBlocking { getRssAutoDownloadingEnabled() } doReturn Ok(true)
-            onBlocking { isQueueingEnabled() } doReturn Ok(true)
-            onBlocking { getGlobalDownloadLimit() } doReturn Ok(0)
-            onBlocking { getGlobalUploadLimit() } doReturn Ok(0)
-            onBlocking { getAltSpeedLimits() } doReturn Ok(0 to 0)
-            onBlocking { getAltSpeedSchedule() } doReturn Ok(schedule)
+            on { getAutoTmmEnabled() } doReturn Ok(true)
+            on { getRssRefreshInterval() } doReturn Ok(30)
+            on { getRssMaxArticlesPerFeed() } doReturn Ok(50)
+            on { getRssProcessingEnabled() } doReturn Ok(true)
+            on { getRssAutoDownloadingEnabled() } doReturn Ok(true)
+            on { isQueueingEnabled() } doReturn Ok(true)
+            on { getGlobalDownloadLimit() } doReturn Ok(0)
+            on { getGlobalUploadLimit() } doReturn Ok(0)
+            on { getAltSpeedLimits() } doReturn Ok(0 to 0)
+            on { getAltSpeedSchedule() } doReturn Ok(schedule)
         }
     }
 
@@ -179,8 +179,8 @@ class SettingsViewModelTest {
         runTest {
             val failure = IllegalStateException("offline")
             repository.stub {
-                onBlocking { getGlobalDownloadLimit() } doReturn Ok(1500)
-                onBlocking { getGlobalUploadLimit() }.doReturn(Err(failure), Ok(730))
+                on { getGlobalDownloadLimit() } doReturn Ok(1500)
+                on { getGlobalUploadLimit() }.doReturn(Err(failure), Ok(730))
             }
             val vm = viewModel()
             vm.loadSpeedLimits()
@@ -199,7 +199,7 @@ class SettingsViewModelTest {
     fun `an unavailable alternate limit can retry without reloading the global limit`() = runTest {
         val failure = IllegalStateException("unsupported")
         repository.stub {
-            onBlocking { getAltSpeedLimits() }.doReturn(Err(failure), Ok(2048 to 1024))
+            on { getAltSpeedLimits() }.doReturn(Err(failure), Ok(2048 to 1024))
         }
         val vm = viewModel()
         vm.loadSpeedLimits()
@@ -215,10 +215,10 @@ class SettingsViewModelTest {
     @Test
     fun `edits use the opened baseline and never rewrite the other cap`() = runTest {
         repository.stub {
-            onBlocking { getGlobalDownloadLimit() } doReturn Ok(1500)
-            onBlocking { getGlobalUploadLimit() } doReturn Ok(730)
-            onBlocking { setGlobalUploadLimit(any()) } doReturn Ok(Unit)
-            onBlocking { setGlobalDownloadLimit(any()) } doReturn Ok(Unit)
+            on { getGlobalDownloadLimit() } doReturn Ok(1500)
+            on { getGlobalUploadLimit() } doReturn Ok(730)
+            on { setGlobalUploadLimit(any()) } doReturn Ok(Unit)
+            on { setGlobalDownloadLimit(any()) } doReturn Ok(Unit)
         }
         val vm = viewModel()
         vm.loadSpeedLimits()
@@ -233,7 +233,7 @@ class SettingsViewModelTest {
     @Test
     fun `returning to Options refreshes server values without reading speed limits`() = runTest {
         repository.stub {
-            onBlocking { getAutoTmmEnabled() }.doReturn(Ok(true), Ok(false))
+            on { getAutoTmmEnabled() }.doReturn(Ok(true), Ok(false))
         }
         val viewModel = viewModel()
 
@@ -250,7 +250,7 @@ class SettingsViewModelTest {
     @Test
     fun `every visit reads afresh, as each has a view model of its own`() = runTest {
         repository.stub {
-            onBlocking { getAutoTmmEnabled() }.doReturn(Err(Exception("offline")), Ok(true))
+            on { getAutoTmmEnabled() }.doReturn(Err(Exception("offline")), Ok(true))
         }
 
         viewModel().loadServerOptions()

@@ -94,11 +94,11 @@ class RssViewModelTest {
         )
     private val repository =
         mock<QbitRepository> {
-            onBlocking { getRssItems() } doReturn Ok(items)
-            onBlocking { getRssRules() } doReturn Err(IllegalStateException())
-            onBlocking { getRssRefreshInterval() } doReturn Ok(30)
-            onBlocking { getRssProcessingEnabled() } doReturn Ok(true)
-            onBlocking { getRssAutoDownloadingEnabled() } doReturn Ok(false)
+            on { getRssItems() } doReturn Ok(items)
+            on { getRssRules() } doReturn Err(IllegalStateException())
+            on { getRssRefreshInterval() } doReturn Ok(30)
+            on { getRssProcessingEnabled() } doReturn Ok(true)
+            on { getRssAutoDownloadingEnabled() } doReturn Ok(false)
         }
 
     private val prefsStore =
@@ -126,7 +126,7 @@ class RssViewModelTest {
     fun `failed matching article lookups complete the callback and can be retried`() = runTest {
         val matches = mapOf(feedUrl to listOf("Episode 1"))
         repository.stub {
-            onBlocking { getRssMatchingArticles("weekly") }
+            on { getRssMatchingArticles("weekly") }
                 .doReturn(Err(IllegalStateException()), Ok(matches))
         }
         val model = viewModel("weekly")
@@ -142,7 +142,7 @@ class RssViewModelTest {
     fun `feeds stay ready while rules load and after rules fail`() = runTest {
         val response = CompletableDeferred<Result<Map<String, RssRule>, Throwable>>()
         repository.stub {
-            onBlocking { getRssRules() } doSuspendableAnswer { response.await() }
+            on { getRssRules() } doSuspendableAnswer { response.await() }
         }
         val viewModel = viewModel()
         assertEquals(RssLoad.Ready, viewModel.uiState.value.itemsLoad)
@@ -159,7 +159,7 @@ class RssViewModelTest {
     @Test
     fun `editing cannot overwrite a rule before a successful retry finds the original`() = runTest {
         val response = CompletableDeferred<Result<Map<String, RssRule>, Throwable>>()
-        repository.stub { onBlocking { getRssRules() } doSuspendableAnswer { response.await() } }
+        repository.stub { on { getRssRules() } doSuspendableAnswer { response.await() } }
         val viewModel = viewModel("weekly")
         var saved = false
         fun trySave(rule: RssRule) = viewModel.saveEditorRule("weekly", rule) { saved = true }
@@ -169,7 +169,7 @@ class RssViewModelTest {
         runCurrent()
         trySave(RssRule())
 
-        repository.stub { onBlocking { getRssRules() } doReturn Ok(emptyMap()) }
+        repository.stub { on { getRssRules() } doReturn Ok(emptyMap()) }
         viewModel.refreshRules()
         assertEquals(RssLoad.Ready, viewModel.uiState.value.rulesLoad)
         trySave(RssRule())
@@ -181,8 +181,8 @@ class RssViewModelTest {
                 """{"mustContain":"weekly","smartFilter":true,"previouslyMatchedEpisodes":["1x01"]}""",
             )
         repository.stub {
-            onBlocking { getRssRules() } doReturn Ok(mapOf("weekly" to original))
-            onBlocking { setRssRule(any(), any()) } doReturn Ok(Unit)
+            on { getRssRules() } doReturn Ok(mapOf("weekly" to original))
+            on { setRssRule(any(), any()) } doReturn Ok(Unit)
         }
         viewModel.refreshRules()
         trySave(RssRule())
@@ -195,7 +195,7 @@ class RssViewModelTest {
 
     @Test
     fun `new rule cannot replace a known name`() = runTest {
-        repository.stub { onBlocking { getRssRules() } doReturn Ok(mapOf("weekly" to RssRule())) }
+        repository.stub { on { getRssRules() } doReturn Ok(mapOf("weekly" to RssRule())) }
         val viewModel = viewModel()
         viewModel.saveEditorRule(" weekly ", RssRule()) { error("must not save") }
         verify(repository, never()).setRssRule(any(), any())
@@ -207,15 +207,15 @@ class RssViewModelTest {
             Json.decodeFromString<RssRule>(
                 """{"enabled":true,"mustContain":"series","previouslyMatchedEpisodes":["1x01"]}""",
             )
-        repository.stub { onBlocking { getRssRules() } doReturn Ok(mapOf("series" to original)) }
+        repository.stub { on { getRssRules() } doReturn Ok(mapOf("series" to original)) }
         val viewModel = viewModel()
         val latest =
             Json.decodeFromString<RssRule>(
                 """{"enabled":true,"mustContain":"series","previouslyMatchedEpisodes":["1x01","1x02"]}""",
             )
         repository.stub {
-            onBlocking { getRssRules() } doReturn Ok(mapOf("series" to latest))
-            onBlocking { setRssRule(any(), any()) } doReturn Ok(Unit)
+            on { getRssRules() } doReturn Ok(mapOf("series" to latest))
+            on { setRssRule(any(), any()) } doReturn Ok(Unit)
         }
         viewModel.toggleRule("series", false)
         val posted = argumentCaptor<RssRule>()
@@ -231,8 +231,8 @@ class RssViewModelTest {
         runTest {
             val response = CompletableDeferred<Result<List<RssItem>, Throwable>>()
             repository.stub {
-                onBlocking { getRssItems() } doSuspendableAnswer { response.await() }
-                onBlocking { getRssRules() } doReturn Ok(mapOf("weekly" to RssRule()))
+                on { getRssItems() } doSuspendableAnswer { response.await() }
+                on { getRssRules() } doReturn Ok(mapOf("weekly" to RssRule()))
             }
             val viewModel = viewModel("weekly")
             val assigned = listOf("https://example.org/unlisted.xml", feedUrl)
@@ -250,7 +250,7 @@ class RssViewModelTest {
             runCurrent()
             assertEquals(RssLoad.Failed("Feeds unavailable"), viewModel.uiState.value.itemsLoad)
             assertNull(unchecked())
-            repository.stub { onBlocking { getRssItems() } doReturn Ok(items) }
+            repository.stub { on { getRssItems() } doReturn Ok(items) }
             viewModel.refreshItems()
             assertEquals(listOf(assigned.first()), unchecked())
         }

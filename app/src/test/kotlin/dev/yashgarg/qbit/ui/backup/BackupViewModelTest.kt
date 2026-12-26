@@ -66,11 +66,11 @@ class BackupViewModelTest {
     private val backup = ConfigBackup(servers = listOf(server(1), server(2)))
 
     private val backupManager: BackupManager = mock {
-        onBlocking { readBackup(any(), eq("right")) } doReturn backup
-        onBlocking { readBackup(any(), eq("wrong")) } doAnswer { throw AEADBadTagException() }
-        onBlocking { currentServerKeys() } doReturn setOf("host1")
+        on { readBackup(any(), eq("right")) } doReturn backup
+        on { readBackup(any(), eq("wrong")) } doAnswer { throw AEADBadTagException() }
+        on { currentServerKeys() } doReturn setOf("host1")
         on { identityKey(any()) } doAnswer { (it.arguments[0] as ServerConfig).baseUrl }
-        onBlocking { applyImport(any(), any(), any(), any(), any()) } doReturn
+        on { applyImport(any(), any(), any(), any(), any()) } doReturn
             ImportResult(imported = 1, skipped = 0, replaced = false)
     }
 
@@ -184,7 +184,7 @@ class BackupViewModelTest {
         val proceed = CompletableDeferred<Unit>()
         var finished = false
         backupManager.stub {
-            onBlocking { applyImport(any(), any(), any(), any(), any()) } doSuspendableAnswer
+            on { applyImport(any(), any(), any(), any(), any()) } doSuspendableAnswer
                 {
                     proceed.await()
                     finished = true
@@ -208,7 +208,7 @@ class BackupViewModelTest {
     fun `an import turning the lock off is confirmed and authenticated before it happens`() =
         runTest {
             backupManager.stub {
-                onBlocking { readBackup(any(), eq("right")) } doReturn
+                on { readBackup(any(), eq("right")) } doReturn
                     backup.copy(privacyPreferences = AppPreferences(appLockEnabled = false))
             }
             val viewModel = viewModel()

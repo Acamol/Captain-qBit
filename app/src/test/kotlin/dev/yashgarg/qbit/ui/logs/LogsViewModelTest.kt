@@ -33,7 +33,7 @@ class LogsViewModelTest {
         var requests = 0
         val repository =
             mock<QbitRepository> {
-                onBlocking { getLogs() } doSuspendableAnswer
+                on { getLogs() } doSuspendableAnswer
                     {
                         if (requests++ == 0) Ok(first) else response.await()
                     }
@@ -58,7 +58,7 @@ class LogsViewModelTest {
         var requests = 0
         val repository =
             mock<QbitRepository> {
-                onBlocking { getLogs() } doSuspendableAnswer
+                on { getLogs() } doSuspendableAnswer
                     {
                         if (requests++ == 0)
                             suspendCoroutine<Result<List<LogEntry>, Throwable>> {
@@ -83,7 +83,7 @@ class LogsViewModelTest {
         var requests = 0
         val repository =
             mock<QbitRepository> {
-                onBlocking { getLogs() } doSuspendableAnswer
+                on { getLogs() } doSuspendableAnswer
                     {
                         if (requests++ == 0) Ok(first) else response.await()
                     }

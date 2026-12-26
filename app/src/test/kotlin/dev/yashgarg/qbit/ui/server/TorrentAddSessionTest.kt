@@ -25,9 +25,9 @@ class TorrentAddSessionTest {
     fun `reselecting a skipped file restores its priority before a retry`() = runTest {
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf(marker)))
-                onBlocking { setFilePriority(eq(hash), eq(listOf(1)), any()) } doReturn Ok(Unit)
-                onBlocking { toggleTorrentsState(listOf(hash), false) }
+                on { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf(marker)))
+                on { setFilePriority(eq(hash), eq(listOf(1)), any()) } doReturn Ok(Unit)
+                on { toggleTorrentsState(listOf(hash), false) }
                     .doReturn(Err(IllegalStateException()), Ok(Unit))
             }
         val session = TorrentAddSession(client, hash, marker)
@@ -41,7 +41,7 @@ class TorrentAddSessionTest {
     fun `retry recovers the tagged torrent after a lost ownership response`() = runTest {
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) }
+                on { getTorrentTags(hash) }
                     .doReturn(Ok(null), Err(IllegalStateException()), Ok(listOf(marker)))
             }
         val session = TorrentAddSession(client, hash, marker)
@@ -53,10 +53,10 @@ class TorrentAddSessionTest {
     fun `discard checks the marker even if ownership response was lost`() = runTest {
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) }
+                on { getTorrentTags(hash) }
                     .doReturn(Ok(null), Err(IllegalStateException()), Ok(listOf(marker)))
-                onBlocking { removeTorrents(listOf(hash), false) } doReturn Ok(Unit)
-                onBlocking { deleteTags(listOf(marker)) } doReturn Ok(Unit)
+                on { removeTorrents(listOf(hash), false) } doReturn Ok(Unit)
+                on { deleteTags(listOf(marker)) } doReturn Ok(Unit)
             }
         val session = TorrentAddSession(client, hash, marker)
         assertTrue(session.add { Ok(Unit) }.isErr)
@@ -68,7 +68,7 @@ class TorrentAddSessionTest {
     fun `existing torrents are rejected before posting an add`() = runTest {
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) } doReturn Ok(emptyList())
+                on { getTorrentTags(hash) } doReturn Ok(emptyList())
             }
         val session = TorrentAddSession(client, hash, marker)
 
@@ -84,7 +84,7 @@ class TorrentAddSessionTest {
     fun `successful add response does not claim another client's torrent`() = runTest {
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf("user-tag")))
+                on { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf("user-tag")))
             }
         val session = TorrentAddSession(client, hash, marker)
 
@@ -102,10 +102,10 @@ class TorrentAddSessionTest {
         val rejection = IllegalStateException()
         val client =
             mock<QbitRepository> {
-                onBlocking { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf(marker)))
-                onBlocking { toggleTorrentsState(listOf(hash), pause = true) } doReturn Ok(Unit)
-                onBlocking { toggleTorrentsState(listOf(hash), pause = false) } doReturn Ok(Unit)
-                onBlocking { setFilePriority(hash, listOf(1), 0) } doReturn Err(rejection)
+                on { getTorrentTags(hash) }.doReturn(Ok(null), Ok(listOf(marker)))
+                on { toggleTorrentsState(listOf(hash), pause = true) } doReturn Ok(Unit)
+                on { toggleTorrentsState(listOf(hash), pause = false) } doReturn Ok(Unit)
+                on { setFilePriority(hash, listOf(1), 0) } doReturn Err(rejection)
             }
         val session = TorrentAddSession(client, hash, marker)
 
@@ -115,7 +115,7 @@ class TorrentAddSessionTest {
         verify(client, times(4)).setFilePriority(hash, listOf(1), 0)
         verify(client, never()).toggleTorrentsState(listOf(hash), pause = false)
 
-        client.stub { onBlocking { setFilePriority(hash, listOf(1), 0) } doReturn Ok(Unit) }
+        client.stub { on { setFilePriority(hash, listOf(1), 0) } doReturn Ok(Unit) }
         assertTrue(session.applySelectionAndStart(listOf(1), false).isOk)
         verify(client).toggleTorrentsState(listOf(hash), pause = false)
     }

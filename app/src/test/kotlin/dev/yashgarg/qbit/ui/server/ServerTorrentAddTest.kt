@@ -67,8 +67,8 @@ class ServerTorrentAddTest {
         listOf(TorrentFile(0, "test", 1, 0f, 1, pieceRange = listOf(0, 0), availability = 1f))
     private val client =
         mock<QbitRepository> {
-            onBlocking { getTorrentTags(hash) } doReturn Ok(null)
-            onBlocking {
+            on { getTorrentTags(hash) } doReturn Ok(null)
+            on {
                 addTorrentUrl(eq(url), isNull(), isNull(), eq(false), isNull(), any(), eq(true))
             } doSuspendableAnswer
                 {
@@ -76,21 +76,21 @@ class ServerTorrentAddTest {
                     addResult.await()
                 }
 
-            onBlocking { getTorrentFiles(hash) } doReturn Ok(files)
-            onBlocking { setAutoTorrentManagement(hash, false) } doReturn Ok(Unit)
-            onBlocking { toggleTorrentsState(eq(listOf(hash)), any()) } doReturn Ok(Unit)
-            onBlocking { removeTorrents(listOf(hash), false) } doReturn Ok(Unit)
-            onBlocking { deleteTags(any()) } doReturn Ok(Unit)
+            on { getTorrentFiles(hash) } doReturn Ok(files)
+            on { setAutoTorrentManagement(hash, false) } doReturn Ok(Unit)
+            on { toggleTorrentsState(eq(listOf(hash)), any()) } doReturn Ok(Unit)
+            on { removeTorrents(listOf(hash), false) } doReturn Ok(Unit)
+            on { deleteTags(any()) } doReturn Ok(Unit)
         }
 
     private fun completeAdd() {
-        client.stub { onBlocking { getTorrentTags(hash) } doReturn Ok(listOf(marker)) }
+        client.stub { on { getTorrentTags(hash) } doReturn Ok(listOf(marker)) }
         addResult.complete(Ok(Unit))
     }
 
     private fun viewModel(
         repository: QbitRepository = mock {
-            onBlocking { forCurrentClient() } doReturn client
+            on { forCurrentClient() } doReturn client
         },
     ): ServerViewModel {
         val dao = mock<ConfigDao> { on { getConfigs() } doReturn flowOf(emptyList()) }
@@ -133,12 +133,12 @@ class ServerTorrentAddTest {
     @Test
     fun `retry after metadata timeout displays files instead of resuming`() = runTest {
         val model = viewModel()
-        client.stub { onBlocking { getTorrentFiles(hash) } doReturn Ok(emptyList()) }
+        client.stub { on { getTorrentFiles(hash) } doReturn Ok(emptyList()) }
         model.prepareMagnetSelection(url)
         completeAdd()
         advanceUntilIdle()
         assertEquals("Metadata pending", model.fileSelection.value?.error)
-        client.stub { onBlocking { getTorrentFiles(hash) } doReturn Ok(files) }
+        client.stub { on { getTorrentFiles(hash) } doReturn Ok(files) }
         model.confirmAdd(emptySet(), null, null, paused = false, autoTmm = false)
         runCurrent()
         assertTrue(model.fileSelection.value?.tree?.isNotEmpty() == true)
@@ -152,7 +152,7 @@ class ServerTorrentAddTest {
         completeAdd()
         runCurrent()
         client.stub {
-            onBlocking { removeTorrents(listOf(hash), false) }
+            on { removeTorrents(listOf(hash), false) }
                 .doReturn(Err(IllegalStateException()), Ok(Unit))
         }
         var closed = false
@@ -191,8 +191,7 @@ class ServerTorrentAddTest {
     fun `closing after confirmation fails discards the owned preview`() = runTest {
         val model = viewModel()
         client.stub {
-            onBlocking { setAutoTorrentManagement(hash, false) } doReturn
-                Err(IllegalStateException())
+            on { setAutoTorrentManagement(hash, false) } doReturn Err(IllegalStateException())
         }
         model.prepareMagnetSelection(url)
         completeAdd()
@@ -240,7 +239,7 @@ class ServerTorrentAddTest {
     @Test
     fun `persistent marker failure warns without repeating or failing the add`() = runTest {
         val model = viewModel()
-        client.stub { onBlocking { deleteTags(any()) } doReturn Err(IllegalStateException()) }
+        client.stub { on { deleteTags(any()) } doReturn Err(IllegalStateException()) }
         val status = async { model.status.first() }
         model.prepareMagnetSelection(url)
         completeAdd()
@@ -259,7 +258,7 @@ class ServerTorrentAddTest {
         val ownedClient = mock<QBittorrentClient>()
         val repository =
             mock<QbitRepository> {
-                onBlocking { forServer(42) } doReturn (client to ownedClient)
+                on { forServer(42) } doReturn (client to ownedClient)
             }
         prefs.data.value =
             AppPreferences(activeServerId = 7, notifyOnAdded = true, notifySkipOwnAdds = true)
@@ -283,10 +282,10 @@ class ServerTorrentAddTest {
     @Test
     fun `categories use and close the selected server client`() = runTest {
         val ownedClient = mock<QBittorrentClient>()
-        client.stub { onBlocking { getCategories() } doReturn Ok(listOf("target")) }
+        client.stub { on { getCategories() } doReturn Ok(listOf("target")) }
         val repository =
             mock<QbitRepository> {
-                onBlocking { forServer(42) } doReturn (client to ownedClient)
+                on { forServer(42) } doReturn (client to ownedClient)
             }
         val model = viewModel(repository)
 
@@ -298,10 +297,10 @@ class ServerTorrentAddTest {
     @Test
     fun `plain magnet add checks duplicates on selected server`() = runTest {
         val ownedClient = mock<QBittorrentClient>()
-        client.stub { onBlocking { getTorrentTags(hash) } doReturn Ok(listOf("existing")) }
+        client.stub { on { getTorrentTags(hash) } doReturn Ok(listOf("existing")) }
         val repository =
             mock<QbitRepository> {
-                onBlocking { forServer(42) } doReturn (client to ownedClient)
+                on { forServer(42) } doReturn (client to ownedClient)
             }
         val model = viewModel(repository)
 
@@ -324,14 +323,14 @@ class ServerTorrentAddTest {
                 "missing",
             )
         client.stub {
-            onBlocking { getVersion() } doReturn Ok("v5.0.2")
-            onBlocking { getDirectoryContent("/media/mo") } doReturn Err(missing)
-            onBlocking { getDirectoryContent("/media/") } doReturn
+            on { getVersion() } doReturn Ok("v5.0.2")
+            on { getDirectoryContent("/media/mo") } doReturn Err(missing)
+            on { getDirectoryContent("/media/") } doReturn
                 Ok(listOf("/media/Music", "/media/Movies", "/media/movies", "/media/Other"))
         }
         val repository =
             mock<QbitRepository> {
-                onBlocking { forServer(42) } doReturn (client to ownedClient)
+                on { forServer(42) } doReturn (client to ownedClient)
             }
         val model = viewModel(repository)
 
@@ -346,10 +345,10 @@ class ServerTorrentAddTest {
     @Test
     fun `empty path suggests server default without changing the add path`() = runTest {
         val ownedClient = mock<QBittorrentClient>()
-        client.stub { onBlocking { getDefaultSavePath() } doReturn Ok("/downloads") }
+        client.stub { on { getDefaultSavePath() } doReturn Ok("/downloads") }
         val repository =
             mock<QbitRepository> {
-                onBlocking { forServer(42) } doReturn (client to ownedClient)
+                on { forServer(42) } doReturn (client to ownedClient)
             }
         assertEquals(listOf("/downloads"), viewModel(repository).addPathSuggestions(42, "").get())
         verify(client, never()).getDirectoryContent(any())
@@ -358,7 +357,7 @@ class ServerTorrentAddTest {
 
     @Test
     fun `older server reports unsupported suggestions without browsing`() = runTest {
-        client.stub { onBlocking { getVersion() } doReturn Ok("v4.6.7") }
+        client.stub { on { getVersion() } doReturn Ok("v4.6.7") }
         val result = findPathSuggestions(client, "/downloads")
         assertTrue(result.isErr)
         result.onErr { assertTrue(it is PathSuggestionsUnsupported) }
@@ -368,9 +367,9 @@ class ServerTorrentAddTest {
     @Test
     fun `windows path suggestions accept server normalized separators`() = runTest {
         client.stub {
-            onBlocking { getVersion() } doReturn Ok("v5.1.0")
-            onBlocking { getDirectoryContent("C:\\Media\\Mo") } doReturn Ok(emptyList())
-            onBlocking { getDirectoryContent("C:\\Media\\") } doReturn Ok(listOf("C:/Media/Movies"))
+            on { getVersion() } doReturn Ok("v5.1.0")
+            on { getDirectoryContent("C:\\Media\\Mo") } doReturn Ok(emptyList())
+            on { getDirectoryContent("C:\\Media\\") } doReturn Ok(listOf("C:/Media/Movies"))
         }
         assertEquals(listOf("C:/Media/Movies"), findPathSuggestions(client, "C:\\Media\\Mo").get())
     }
@@ -378,9 +377,8 @@ class ServerTorrentAddTest {
     @Test
     fun `directory connection failures are surfaced`() = runTest {
         client.stub {
-            onBlocking { getVersion() } doReturn Ok("v5.1.0")
-            onBlocking { getDirectoryContent("/media/") } doReturn
-                Err(IllegalStateException("offline"))
+            on { getVersion() } doReturn Ok("v5.1.0")
+            on { getDirectoryContent("/media/") } doReturn Err(IllegalStateException("offline"))
         }
         assertTrue(findPathSuggestions(client, "/media/").isErr)
     }
