@@ -177,11 +177,13 @@ class StatusWidget(private val previewLayout: DpSize = LARGE) : GlanceAppWidget(
                 }
                 .forEach { receiver ->
                     runCatching { manager.setWidgetPreviews(receiver) }
-                        .onFailure {
-                            if (it is CancellationException) throw it
-                            Log.w("StatusWidget", "Failed to publish widget preview", it)
-                        }
-                    Unit
+                        .fold(
+                            onSuccess = {},
+                            onFailure = {
+                                if (it is CancellationException) throw it
+                                Log.w("StatusWidget", "Failed to publish widget preview", it)
+                            },
+                        )
                 }
         }
     }

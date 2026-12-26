@@ -296,10 +296,10 @@ fun buildCategoryTree(categories: List<String>): List<CategoryTreeNode> {
         for ((depth, segment) in category.split("/").withIndex()) {
             val parentPath = path
             path = if (path.isEmpty()) segment else "$path/$segment"
-            nodesByPath.getOrPut(path) {
-                CategoryTreeNode(path, segment, depth).also { node ->
-                    if (parentPath.isNotEmpty()) nodesByPath.getValue(parentPath).children.add(node)
-                }
+            if (path !in nodesByPath) {
+                val node = CategoryTreeNode(path, segment, depth)
+                nodesByPath[path] = node
+                if (parentPath.isNotEmpty()) nodesByPath.getValue(parentPath).children.add(node)
             }
         }
     }
