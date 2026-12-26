@@ -20,12 +20,13 @@ import dev.yashgarg.qbit.data.manager.AppLockManager
 import dev.yashgarg.qbit.data.manager.LockWeakening
 import dev.yashgarg.qbit.data.models.AppPreferences
 import dev.yashgarg.qbit.data.models.ServerConfig
+import dev.yashgarg.qbit.di.ApplicationScope
 import dev.yashgarg.qbit.ui.common.StatusViewModel
 import javax.crypto.AEADBadTagException
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,6 +135,7 @@ constructor(
     private val configDao: ConfigDao,
     private val prefsStore: DataStore<AppPreferences>,
     private val appLockManager: AppLockManager,
+    @ApplicationScope private val applicationScope: CoroutineScope,
     application: Application,
 ) : StatusViewModel(application) {
 
@@ -308,7 +310,7 @@ constructor(
         pendingExport.value = null
         if (uri == null) return
         // Not cancelled by leaving the screen: that would leave a partly written file.
-        viewModelScope.launch(NonCancellable) {
+        applicationScope.launch {
             val event =
                 try {
                     val prefs = prefsStore.data.first()
@@ -330,6 +332,8 @@ constructor(
                         if (selection.categoryColors) prefs.autoCategoryColors else null,
                     )
                     BackupEvent.Exported(getString(CommonR.string.status_config_exported))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     BackupEvent.Failed(
                         getString(
@@ -442,7 +446,7 @@ constructor(
         val selection = choice.selection
         // Not cancelled by leaving the screen: replacing removes the servers before adding the
         // backup's, so stopping part-way could leave none.
-        viewModelScope.launch(NonCancellable) {
+        applicationScope.launch {
             val event =
                 try {
                     val selected =
@@ -456,6 +460,8 @@ constructor(
                             selection.mode,
                         )
                     BackupEvent.Imported(summarize(result))
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     BackupEvent.Failed(
                         getString(

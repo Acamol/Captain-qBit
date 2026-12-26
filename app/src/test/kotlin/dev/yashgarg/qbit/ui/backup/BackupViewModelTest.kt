@@ -23,7 +23,10 @@ import dev.yashgarg.qbit.data.models.ConnectionType
 import dev.yashgarg.qbit.data.models.ServerConfig
 import javax.crypto.AEADBadTagException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -78,6 +81,10 @@ class BackupViewModelTest {
         on { getConfigs() } doReturn MutableStateFlow(listOf(server(1), server(3)))
     }
 
+    private val prefsStore: DataStore<AppPreferences> = mock {
+        on { data } doReturn MutableStateFlow(AppPreferences())
+    }
+
     private val appLockManager: AppLockManager = mock {
         on { locked } doReturn MutableStateFlow(false)
         on { settings } doReturn
@@ -97,8 +104,9 @@ class BackupViewModelTest {
         BackupViewModel(
             backupManager,
             configDao,
-            mock<DataStore<AppPreferences>>(),
+            prefsStore,
             appLockManager,
+            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             application,
         )
 
@@ -263,6 +271,34 @@ class BackupViewModelTest {
         viewModel.submitPassphrase()
         assertNull(viewModel.dialog.value)
         assertTrue(viewModel.pickExportDestination.value)
+    }
+
+    @Test
+    fun `an export goes on to the end when its screen is left`() = runTest {
+        val proceed = CompletableDeferred<Unit>()
+        var finished = false
+        backupManager.stub {
+            on { export(any(), any(), any(), anyOrNull(), any(), anyOrNull(), anyOrNull()) }
+                .doSuspendableAnswer {
+                    proceed.await()
+                    finished = true
+                }
+        }
+        val store = ViewModelStore()
+        val viewModel =
+            ViewModelProvider.create(store, viewModelFactory { initializer { viewModel() } })[
+                    BackupViewModel::class]
+        viewModel.startExport()
+        viewModel.confirmExportSelection()
+        viewModel.onPassphraseChange("secret")
+        viewModel.onConfirmationChange("secret")
+        viewModel.submitPassphrase()
+        viewModel.exportTo(uri)
+
+        store.clear()
+        proceed.complete(Unit)
+
+        assertTrue(finished)
     }
 
     @Test
