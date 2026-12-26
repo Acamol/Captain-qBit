@@ -12,7 +12,10 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
-    defaultConfig { minSdk = 28 }
+    defaultConfig {
+        minSdk = 28
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -30,4 +33,6 @@ dependencies {
     implementation(projects.common)
     implementation(libs.bonsai.core)
     implementation(projects.clientWrapper.models)
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

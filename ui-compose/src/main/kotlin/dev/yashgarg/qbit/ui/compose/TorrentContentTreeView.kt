@@ -88,6 +88,7 @@ fun ContentTreeItem.isSkipped(): Boolean {
 private fun torrentContentStyle(showIcons: Boolean): BonsaiStyle<ContentTreeItem> {
     val iconTint = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant)
     return BonsaiStyle(
+        minimumScrollableNodeWidth = 240.dp,
         toggleIconColorFilter = iconTint,
         toggleIconExpandedContentDescription =
             stringResource(CommonR.string.content_description_collapse_folder),
