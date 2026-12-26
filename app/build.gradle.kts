@@ -94,7 +94,6 @@ android {
         versionCode = 24
         versionName = "2.2.0"
 
-        multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
