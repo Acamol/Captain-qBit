@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -32,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,13 +50,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,6 +77,7 @@ import dev.yashgarg.qbit.utils.rememberFriendlyMessageResolver
 import dev.yashgarg.qbit.utils.sha256Fingerprint
 import dev.yashgarg.qbit.utils.validFromText
 import dev.yashgarg.qbit.utils.validUntilText
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private val CONNECTION_TYPES = listOf("HTTP", "HTTPS")
@@ -98,13 +102,13 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
     var port by remember { mutableStateOf("") }
     var path by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val passwordState = remember { TextFieldState() }
     var connectionType by remember { mutableStateOf(CONNECTION_TYPES.first()) }
-    var apiKey by remember { mutableStateOf("") }
+    val apiKeyState = remember { TextFieldState() }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var useBasicAuth by remember { mutableStateOf(false) }
     var basicAuthUser by remember { mutableStateOf("") }
-    var basicAuthPass by remember { mutableStateOf("") }
+    val basicAuthPassState = remember { TextFieldState() }
     var typeExpanded by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
     var basicPassVisible by remember { mutableStateOf(false) }
@@ -115,6 +119,21 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
     var approvedCertificate by remember { mutableStateOf<ConfigCertificateReview?>(null) }
     var pinCleared by remember { mutableStateOf(false) }
     var showClearPinConfirm by remember { mutableStateOf(false) }
+
+    fun password() = passwordState.text.toString()
+
+    fun apiKey() = apiKeyState.text.toString()
+
+    fun basicAuthPass() = basicAuthPassState.text.toString()
+
+    LaunchedEffect(passwordState, viewModel) {
+        snapshotFlow { passwordState.text.toString() }.drop(1).collect(viewModel::validatePassword)
+    }
+    LaunchedEffect(basicAuthPassState, viewModel) {
+        snapshotFlow { basicAuthPassState.text.toString() }
+            .drop(1)
+            .collect(viewModel::validateBasicAuthPassword)
+    }
 
     fun certificateEndpoint() = ConfigCertificateEndpoint.from(host, port, connectionType)
 
@@ -128,7 +147,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
     // enough to be worth separating: a server older than 5.2 ignores the key entirely, and the
     // version can't be checked up front because every version endpoint needs authentication.
     fun connectionFailure(error: Throwable): String =
-        if (apiKey.isNotBlank() && error.isAuthenticationError()) apiKeyRejectedMessage
+        if (apiKey().isNotBlank() && error.isAuthenticationError()) apiKeyRejectedMessage
         else error.friendlyMessage(friendlyMessageResolver, genericError)
 
     LaunchedEffect(existing) {
@@ -140,13 +159,15 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
         port = config.port?.toString().orEmpty()
         path = config.path?.removePrefix("/").orEmpty()
         username = config.username
-        password = CryptoManager.decrypt(config.password).orEmpty()
-        apiKey = CryptoManager.decrypt(config.apiKey).orEmpty()
+        passwordState.setTextAndPlaceCursorAtEnd(CryptoManager.decrypt(config.password).orEmpty())
+        apiKeyState.setTextAndPlaceCursorAtEnd(CryptoManager.decrypt(config.apiKey).orEmpty())
         connectionType = config.connectionType.name
         if (!config.basicAuthUsername.isNullOrEmpty()) {
             useBasicAuth = true
             basicAuthUser = config.basicAuthUsername
-            basicAuthPass = CryptoManager.decrypt(config.basicAuthPassword).orEmpty()
+            basicAuthPassState.setTextAndPlaceCursorAtEnd(
+                CryptoManager.decrypt(config.basicAuthPassword).orEmpty(),
+            )
         }
     }
 
@@ -156,8 +177,8 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
         viewModel.validationEvents.collect { event ->
             val type = connectionType.lowercase()
             val basicUser = if (useBasicAuth) basicAuthUser.ifEmpty { null } else null
-            val basicPass = if (useBasicAuth) basicAuthPass.ifEmpty { null } else null
-            val key = apiKey.trim().ifEmpty { null }
+            val basicPass = if (useBasicAuth) basicAuthPass().ifEmpty { null } else null
+            val key = apiKey().trim().ifEmpty { null }
             when ((event as ConfigViewModel.ValidationEvent.Success).action) {
                 ConfigViewModel.FormAction.TEST -> {
                     checking = true
@@ -167,7 +188,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                         .testConfig(
                             buildBaseUrl(),
                             username,
-                            password,
+                            password(),
                             key,
                             basicUser,
                             basicPass,
@@ -209,7 +230,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                             path,
                             type,
                             username,
-                            password,
+                            password(),
                             key,
                             basicUser,
                             basicPass,
@@ -236,10 +257,10 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
             port,
             connectionType,
             username,
-            password,
+            password(),
             useBasicAuth,
             basicAuthUser,
-            basicAuthPass,
+            basicAuthPass(),
             action,
         )
     }
@@ -397,8 +418,8 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                 // An API key replaces a username and password rather than supplementing them, so
                 // only
                 // one of the two can be filled in at a time.
-                val usingApiKey = apiKey.isNotBlank()
-                val usingCredentials = username.isNotEmpty() || password.isNotEmpty()
+                val usingApiKey = apiKey().isNotBlank()
+                val usingCredentials = username.isNotEmpty() || password().isNotEmpty()
 
                 Field(
                     value = username,
@@ -413,11 +434,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                     enabled = !checking && !usingApiKey,
                 )
                 PasswordField(
-                    value = password,
-                    onChange = {
-                        password = it
-                        viewModel.validatePassword(it)
-                    },
+                    state = passwordState,
                     label = stringResource(CommonR.string.password),
                     isError = state.showPasswordError,
                     errorText = stringResource(CommonR.string.invalid_password),
@@ -433,8 +450,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                     )
                 }
                 PasswordField(
-                    value = apiKey,
-                    onChange = { apiKey = it },
+                    state = apiKeyState,
                     label = stringResource(CommonR.string.api_key),
                     visible = apiKeyVisible,
                     onToggleVisible = { apiKeyVisible = !apiKeyVisible },
@@ -467,9 +483,9 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                                 basicAuthUser = username
                                 viewModel.validateBasicAuthUsername(username)
                             }
-                            if (basicAuthPass.isEmpty() && password.isNotEmpty()) {
-                                basicAuthPass = password
-                                viewModel.validateBasicAuthPassword(password)
+                            if (basicAuthPass().isEmpty() && password().isNotEmpty()) {
+                                basicAuthPassState.setTextAndPlaceCursorAtEnd(password())
+                                viewModel.validateBasicAuthPassword(password())
                             }
                         }
                     },
@@ -489,11 +505,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                         enabled = !checking,
                     )
                     PasswordField(
-                        value = basicAuthPass,
-                        onChange = {
-                            basicAuthPass = it
-                            viewModel.validateBasicAuthPassword(it)
-                        },
+                        state = basicAuthPassState,
                         label = stringResource(CommonR.string.basic_auth_password),
                         isError = state.showBasicAuthPasswordError,
                         errorText = stringResource(CommonR.string.invalid_password),
@@ -580,13 +592,13 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                             val basicUser =
                                 if (useBasicAuth) basicAuthUser.ifEmpty { null } else null
                             val basicPass =
-                                if (useBasicAuth) basicAuthPass.ifEmpty { null } else null
+                                if (useBasicAuth) basicAuthPass().ifEmpty { null } else null
                             viewModel
                                 .testConfig(
                                     buildBaseUrl(),
                                     username,
-                                    password,
-                                    apiKey.trim().ifEmpty { null },
+                                    password(),
+                                    apiKey().trim().ifEmpty { null },
                                     basicUser,
                                     basicPass,
                                     der,
@@ -675,8 +687,7 @@ private fun Field(
 
 @Composable
 private fun PasswordField(
-    value: String,
-    onChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     visible: Boolean,
     onToggleVisible: () -> Unit,
@@ -685,16 +696,14 @@ private fun PasswordField(
     isError: Boolean = false,
     errorText: String = "",
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+    OutlinedSecureTextField(
+        state = state,
         label = { Text(label) },
         isError = isError,
         supportingText = if (isError) ({ Text(errorText) }) else null,
-        singleLine = true,
         enabled = enabled,
-        visualTransformation =
-            if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        textObfuscationMode =
+            if (visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         trailingIcon = {
             IconButton(onClick = onToggleVisible) {
