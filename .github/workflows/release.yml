@@ -55,6 +55,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Set up Android NDK
+        uses: ./.github/actions/setup-ndk
+
       # A tag can point at any commit, so the checks are re-run here against the exact code being
       # published rather than trusting that the branch it came from was green. Ahead of the
       # keystore steps, so a failure never writes signing material to the runner.

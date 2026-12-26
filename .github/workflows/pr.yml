@@ -28,6 +28,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Set up Android NDK
+        uses: ./.github/actions/setup-ndk
+
       - name: Check code style
         run: ./gradlew spotlessCheck
 

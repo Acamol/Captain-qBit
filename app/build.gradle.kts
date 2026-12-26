@@ -81,6 +81,7 @@ abstract class SyncChangelogAssets : DefaultTask() {
 
 android {
     namespace = "dev.yashgarg.qbit"
+    ndkVersion = libs.versions.ndk.get()
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

@@ -1,0 +1,14 @@
+name: Set up Android NDK
+description: Install the NDK version used by the app for native library stripping.
+runs:
+  using: composite
+  steps:
+    - name: Install Android NDK
+      shell: bash
+      run: |
+        ndk_version="$(sed -nE 's/^ndk = "([^"]+)"$/\1/p' gradle/libs.versions.toml)"
+        if [[ ! "$ndk_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::Invalid or missing NDK version in gradle/libs.versions.toml"
+          exit 1
+        fi
+        sdkmanager "ndk;$ndk_version"
