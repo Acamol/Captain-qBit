@@ -11,4 +11,4 @@ runs:
           echo "::error::Invalid or missing NDK version in gradle/libs.versions.toml"
           exit 1
         fi
-        sdkmanager "ndk;$ndk_version"
+        "${ANDROID_HOME:?Android SDK is not configured}/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk_version"
