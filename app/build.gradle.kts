@@ -2,12 +2,15 @@
 
 import java.util.Properties
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.process.CommandLineArgumentProvider
 
 val commitHash: String by lazy {
     providers
@@ -77,6 +80,12 @@ abstract class SyncChangelogAssets : DefaultTask() {
                 ?.forEach { file -> file.copyTo(dest.resolve(file.name), overwrite = true) }
         }
     }
+}
+
+abstract class MockitoAgentArguments : CommandLineArgumentProvider {
+    @get:Classpath abstract val agent: ConfigurableFileCollection
+
+    override fun asArguments() = listOf("-javaagent:${agent.singleFile.absolutePath}")
 }
 
 android {
@@ -225,7 +234,22 @@ configurations.configureEach {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
+val mockitoAgent =
+    configurations.create("mockitoAgent") {
+        isCanBeConsumed = false
+        isTransitive = false
+    }
+
+// Mockito's inline mock maker appends to the bootstrap classpath, which is incompatible with CDS.
+tasks.withType<Test>().configureEach {
+    jvmArgs("-Xshare:off")
+    jvmArgumentProviders.add(
+        objects.newInstance<MockitoAgentArguments>().apply { agent.from(mockitoAgent) },
+    )
+}
+
 dependencies {
+    add(mockitoAgent.name, libs.mockito.core)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.core.ktx)
