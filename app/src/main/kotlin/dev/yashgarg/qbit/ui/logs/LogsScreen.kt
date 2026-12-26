@@ -15,11 +15,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Notes
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Report
 import androidx.compose.material.icons.filled.Search
@@ -235,7 +235,7 @@ private fun LogRow(entry: LogEntry, index: Int, count: Int) {
         }
     val icon =
         when (severity) {
-            LogSeverity.NORMAL -> Icons.Filled.Notes
+            LogSeverity.NORMAL -> Icons.AutoMirrored.Filled.Notes
             LogSeverity.INFO -> Icons.Filled.Info
             LogSeverity.WARNING -> Icons.Filled.Warning
             LogSeverity.CRITICAL -> Icons.Filled.Report
