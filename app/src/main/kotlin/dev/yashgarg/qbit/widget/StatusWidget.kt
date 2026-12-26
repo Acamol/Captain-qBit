@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -70,6 +71,7 @@ import dev.yashgarg.qbit.ui.theme.brandColorScheme
 import dev.yashgarg.qbit.utils.LocalizedContext
 import dev.yashgarg.qbit.utils.toHumanReadable
 import dev.yashgarg.qbit.widget.StatusWidgetState.Status
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -173,7 +175,14 @@ class StatusWidget(private val previewLayout: DpSize = LARGE) : GlanceAppWidget(
                         .firstOrNull { it.provider.className == receiver.java.name }
                         ?.generatedPreviewCategories == 0
                 }
-                .forEach { runCatching { manager.setWidgetPreviews(it) } }
+                .forEach { receiver ->
+                    runCatching { manager.setWidgetPreviews(receiver) }
+                        .onFailure {
+                            if (it is CancellationException) throw it
+                            Log.w("StatusWidget", "Failed to publish widget preview", it)
+                        }
+                    Unit
+                }
         }
     }
 
