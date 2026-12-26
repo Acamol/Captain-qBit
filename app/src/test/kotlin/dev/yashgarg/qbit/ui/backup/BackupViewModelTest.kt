@@ -3,6 +3,7 @@ package dev.yashgarg.qbit.ui.backup
 import android.app.Application
 import android.content.res.Resources
 import android.net.Uri
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -271,6 +272,21 @@ class BackupViewModelTest {
         viewModel.submitPassphrase()
         assertNull(viewModel.dialog.value)
         assertTrue(viewModel.pickExportDestination.value)
+    }
+
+    @Test
+    fun `submitting uses the latest secure field values and clears them`() = runTest {
+        val viewModel = viewModel()
+        viewModel.startExport()
+        viewModel.confirmExportSelection()
+        viewModel.passphraseInput.setTextAndPlaceCursorAtEnd("secret")
+        viewModel.confirmationInput.setTextAndPlaceCursorAtEnd("secret")
+
+        viewModel.submitPassphrase()
+
+        assertTrue(viewModel.pickExportDestination.value)
+        assertTrue(viewModel.passphraseInput.text.isEmpty())
+        assertTrue(viewModel.confirmationInput.text.isEmpty())
     }
 
     @Test

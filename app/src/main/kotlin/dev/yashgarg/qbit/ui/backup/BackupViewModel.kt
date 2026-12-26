@@ -2,6 +2,9 @@ package dev.yashgarg.qbit.ui.backup
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -163,6 +166,9 @@ constructor(
     /** The backup dialog to show, if any. */
     val dialog: StateFlow<BackupDialog?> = _dialog.asStateFlow()
 
+    val passphraseInput = TextFieldState()
+    val confirmationInput = TextFieldState()
+
     private val _awaitingFile = MutableStateFlow(false)
 
     /**
@@ -221,6 +227,7 @@ constructor(
         }
         decrypting?.cancel()
         _dialog.value = null
+        clearPassphraseInputs()
     }
 
     /** Offers a selection of what to export, everything to begin with. */
@@ -247,10 +254,15 @@ constructor(
     fun confirmExportSelection() {
         val dialog = _dialog.value as? BackupDialog.ChooseExport ?: return
         if (!dialog.canExport) return
+        clearPassphraseInputs()
         _dialog.value = BackupDialog.ExportPassphrase(dialog.selection)
     }
 
     fun onPassphraseChange(passphrase: String) {
+        if ((_dialog.value as? BackupDialog.ImportPassphrase)?.checking == true) return
+        if (passphraseInput.text.toString() != passphrase) {
+            passphraseInput.setTextAndPlaceCursorAtEnd(passphrase)
+        }
         _dialog.update {
             when (it) {
                 is BackupDialog.ImportPassphrase ->
@@ -262,6 +274,9 @@ constructor(
     }
 
     fun onConfirmationChange(confirmation: String) {
+        if (confirmationInput.text.toString() != confirmation) {
+            confirmationInput.setTextAndPlaceCursorAtEnd(confirmation)
+        }
         _dialog.update {
             if (it is BackupDialog.ExportPassphrase) {
                 it.copy(confirmation = confirmation, error = null)
@@ -276,8 +291,13 @@ constructor(
      * exported credentials, so an empty one would leave the backup effectively unencrypted.
      */
     fun submitPassphrase() {
-        when (val dialog = _dialog.value) {
-            is BackupDialog.ExportPassphrase ->
+        when (val current = _dialog.value) {
+            is BackupDialog.ExportPassphrase -> {
+                val dialog =
+                    current.copy(
+                        passphrase = passphraseInput.text.toString(),
+                        confirmation = confirmationInput.text.toString(),
+                    )
                 when {
                     dialog.passphrase.isEmpty() ->
                         _dialog.value = dialog.copy(error = PassphraseError.EMPTY)
@@ -286,17 +306,29 @@ constructor(
                     else -> {
                         _dialog.value = null
                         pendingExport.value = PendingExport(dialog.passphrase, dialog.selection)
+                        clearPassphraseInputs()
                     }
                 }
-            is BackupDialog.ImportPassphrase ->
+            }
+            is BackupDialog.ImportPassphrase -> {
+                val dialog = current.copy(passphrase = passphraseInput.text.toString())
                 when {
                     dialog.checking -> Unit
                     dialog.passphrase.isEmpty() ->
                         _dialog.value = dialog.copy(error = PassphraseError.EMPTY)
-                    else -> decrypt(dialog)
+                    else -> {
+                        _dialog.value = dialog
+                        decrypt(dialog)
+                    }
                 }
+            }
             else -> Unit
         }
+    }
+
+    private fun clearPassphraseInputs() {
+        passphraseInput.clearText()
+        confirmationInput.clearText()
     }
 
     /** The screen is asking where to write the export. */
@@ -349,6 +381,7 @@ constructor(
     /** Asks for the passphrase of the backup at [uri], to import it. */
     fun askImportPassphrase(uri: Uri) {
         decrypting?.cancel()
+        clearPassphraseInputs()
         _dialog.value = BackupDialog.ImportPassphrase(uri)
     }
 
@@ -377,6 +410,7 @@ constructor(
                                 categoryColors = backup.hasCategoryColors(),
                             ),
                         )
+                    clearPassphraseInputs()
                     null
                 } catch (e: AEADBadTagException) {
                     // Left open to try again.

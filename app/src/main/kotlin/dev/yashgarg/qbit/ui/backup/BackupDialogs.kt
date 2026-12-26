@@ -4,20 +4,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.yashgarg.qbit.common.R as CommonR
@@ -29,6 +34,7 @@ import dev.yashgarg.qbit.data.manager.LockWeakening
 import dev.yashgarg.qbit.ui.compose.AlertDialog
 import dev.yashgarg.qbit.ui.compose.CheckboxRow
 import dev.yashgarg.qbit.ui.compose.SelectableRow
+import kotlinx.coroutines.flow.drop
 
 /**
  * Shows the backup dialog [viewModel] has open, shared by Settings, the first-run screen and a
@@ -58,7 +64,6 @@ private fun ImportPassphraseDialog(
 ) {
     PassphraseDialog(
         title = stringResource(CommonR.string.backup_passphrase_title),
-        passphrase = dialog.passphrase,
         error = dialog.error,
         checking = dialog.checking,
         viewModel = viewModel,
@@ -72,27 +77,25 @@ private fun ExportPassphraseDialog(
 ) {
     PassphraseDialog(
         title = stringResource(CommonR.string.encrypt_backup_title),
-        passphrase = dialog.passphrase,
         error = dialog.error,
         checking = false,
         viewModel = viewModel,
-        confirmation = dialog.confirmation,
+        confirmation = true,
     )
 }
 
 /**
- * A passphrase field, and a second one that must match when [confirmation] is given. While
+ * A passphrase field, and a second one that must match when [confirmation] is true. While
  * [checking] the fields are read-only rather than disabled, so they keep the keyboard's focus for a
  * retry.
  */
 @Composable
 private fun PassphraseDialog(
     title: String,
-    passphrase: String,
     error: PassphraseError?,
     checking: Boolean,
     viewModel: BackupViewModel,
-    confirmation: String? = null,
+    confirmation: Boolean = false,
 ) {
     val errorText =
         when (error) {
@@ -107,18 +110,18 @@ private fun PassphraseDialog(
         text = {
             Column {
                 PassphraseField(
-                    value = passphrase,
+                    state = viewModel.passphraseInput,
                     onChange = viewModel::onPassphraseChange,
                     label = stringResource(CommonR.string.passphrase_label),
                     // The mismatch is reported on the confirmation instead.
                     error = errorText.takeIf { error != PassphraseError.MISMATCH },
                     readOnly = checking,
-                    last = confirmation == null,
+                    last = !confirmation,
                     onDone = viewModel::submitPassphrase,
                 )
-                if (confirmation != null) {
+                if (confirmation) {
                     PassphraseField(
-                        value = confirmation,
+                        state = viewModel.confirmationInput,
                         onChange = viewModel::onConfirmationChange,
                         label = stringResource(CommonR.string.confirm_passphrase_label),
                         error = errorText.takeIf { error == PassphraseError.MISMATCH },
@@ -144,7 +147,7 @@ private fun PassphraseDialog(
 
 @Composable
 private fun PassphraseField(
-    value: String,
+    state: TextFieldState,
     onChange: (String) -> Unit,
     label: String,
     error: String?,
@@ -152,21 +155,24 @@ private fun PassphraseField(
     last: Boolean,
     onDone: () -> Unit,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+    val onChangeUpdated by rememberUpdatedState(onChange)
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.drop(1).collect { onChangeUpdated(it) }
+    }
+    val readOnlyTransformation = remember { InputTransformation { revertAllChanges() } }
+    OutlinedSecureTextField(
+        state = state,
         label = { Text(label) },
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
-        singleLine = true,
-        readOnly = readOnly,
-        visualTransformation = PasswordVisualTransformation(),
+        inputTransformation = if (readOnly) readOnlyTransformation else null,
+        textObfuscationMode = TextObfuscationMode.Hidden,
         keyboardOptions =
             KeyboardOptions(
                 keyboardType = KeyboardType.Password,
                 imeAction = if (last) ImeAction.Done else ImeAction.Next,
             ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        onKeyboardAction = if (last) ({ onDone() }) else null,
         modifier = Modifier.fillMaxWidth(),
     )
 }
