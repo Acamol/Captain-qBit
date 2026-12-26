@@ -1,0 +1,3 @@
+- Share torrent links directly to Captain qBit from other apps
+- Fixed missing file and folder names in torrent and RSS trees
+- Improved peer synchronization
