@@ -27,6 +27,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -195,37 +196,46 @@ fun CategoryColorPicker(
             )
             HueBar()
             Slider(
-                value = hue,
+                state =
+                    rememberSliderState(value = hue, trackRange = 0f..359f).apply { value = hue },
                 onValueChange = {
                     hue = it
                     fromSliders()
                 },
-                valueRange = 0f..359f,
             )
             Text(
                 stringResource(CommonR.string.category_color_intensity),
                 style = MaterialTheme.typography.labelMedium,
             )
             Slider(
-                value = chroma,
+                state =
+                    rememberSliderState(
+                            value = chroma,
+                            trackRange = 0f..CategoryColors.MAX_CHROMA.toFloat(),
+                        )
+                        .apply { value = chroma },
                 onValueChange = {
                     chroma = it
                     fromSliders()
                 },
-                valueRange = 0f..CategoryColors.MAX_CHROMA.toFloat(),
             )
             Text(
                 stringResource(CommonR.string.category_color_brightness),
                 style = MaterialTheme.typography.labelMedium,
             )
             Slider(
-                value = lightness,
+                state =
+                    rememberSliderState(
+                            value = lightness,
+                            trackRange =
+                                CategoryColors.MIN_LIGHTNESS.toFloat()..CategoryColors.MAX_LIGHTNESS
+                                        .toFloat(),
+                        )
+                        .apply { value = lightness },
                 onValueChange = {
                     lightness = it
                     fromSliders()
                 },
-                valueRange =
-                    CategoryColors.MIN_LIGHTNESS.toFloat()..CategoryColors.MAX_LIGHTNESS.toFloat(),
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
