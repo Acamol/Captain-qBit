@@ -961,4 +961,5 @@
     <string name="notification_alt_speed_label">Показывать альтернативные ограничения скорости</string>
     <string name="notification_alt_speed_subtitle">Указывать в уведомлении о состоянии, когда активны альтернативные ограничения скорости</string>
     <string name="notification_alt_speed_active">Альтернативная скорость включена</string>
+    <string name="search_open_description_failed">Не удалось открыть страницу описания</string>
 </resources>
