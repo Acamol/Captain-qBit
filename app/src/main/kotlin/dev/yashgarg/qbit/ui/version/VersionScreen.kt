@@ -132,7 +132,7 @@ fun AboutView(state: VersionState, modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(28.dp))
         Text(
-            text = stringResource(CommonR.string.fork_attribution_message),
+            text = stringResource(CommonR.string.about_attribution_message),
             textAlign = TextAlign.Center,
             style = TextStyle(fontSize = 14.sp, color = secondary),
         )

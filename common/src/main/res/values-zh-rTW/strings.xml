@@ -636,7 +636,6 @@
     <string name="one_url_per_line">每行一個網址</string>
     <string name="remove_tracker_confirm_title">移除 Tracker？</string>
     <string name="version_name_code">版本 %1$s（%2$d）</string>
-    <string name="fork_attribution_message">基於 Yash Garg 開發的 qBittorrent Manager 的分支。</string>
     <string name="license_message">免費開源 · GPL-3.0</string>
     <string name="whats_new_link_label">更新內容</string>
     <string name="source_code_link_label">原始碼</string>

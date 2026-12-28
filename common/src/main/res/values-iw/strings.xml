@@ -484,7 +484,6 @@
     <string name="version_name_code">גרסה %1$s (%2$d)</string>
     <string name="qbittorrent_version_label" translatable="false">qBittorrent %1$s</string>
     <string name="web_api_version_label" translatable="false">Web API v%1$s</string>
-    <string name="fork_attribution_message">גרסה נגזרת (fork) של qBittorrent Manager מאת Yash Garg.</string>
     <string name="license_message">חינמי ובקוד פתוח · GPL-3.0</string>
     <string name="whats_new_link_label">מה חדש</string>
     <string name="source_code_link_label">קוד המקור</string>

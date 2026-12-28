@@ -365,7 +365,6 @@
     <string name="menu_download_limit">İndirme sınırı…</string>
     <string name="menu_upload_limit">Gönderme sınırı…</string>
     <string name="menu_share_limits">Paylaşım sınırları…</string>
-    <string name="fork_attribution_message">Yash Garg\'ın qBittorrent Manager uygulamasının bir çatalıdır.</string>
     <string name="download_limit_title">İndirme sınırı</string>
     <string name="upload_limit_title">Gönderme sınırı</string>
     <string name="license_message">Özgür ve açık kaynak · GPL-3.0</string>
