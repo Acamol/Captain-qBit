@@ -944,4 +944,5 @@
     <string name="notification_alt_speed_label">הצגת מגבלות מהירויות חלופיות</string>
     <string name="notification_alt_speed_subtitle">הצגת חיווי בהתראת המצב כאשר מגבלות המהירות החלופיות פעילות</string>
     <string name="notification_alt_speed_active">מהירויות חלופיות פועלות</string>
+    <string name="search_open_description_failed">לא ניתן היה לפתוח את דף התיאור</string>
 </resources>
