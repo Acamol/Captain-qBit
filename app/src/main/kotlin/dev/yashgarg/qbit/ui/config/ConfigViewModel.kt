@@ -12,6 +12,8 @@ import dev.yashgarg.qbit.data.daos.ConfigDao
 import dev.yashgarg.qbit.data.manager.CertificateProbe
 import dev.yashgarg.qbit.data.manager.ClientManager
 import dev.yashgarg.qbit.data.manager.CryptoManager
+import dev.yashgarg.qbit.data.manager.Socks5Proxy
+import dev.yashgarg.qbit.data.manager.Socks5ProxyAuthenticator
 import dev.yashgarg.qbit.data.models.ConnectionType
 import dev.yashgarg.qbit.data.models.ServerConfig
 import dev.yashgarg.qbit.validation.HostValidator
@@ -173,6 +175,11 @@ constructor(
         useBasicAuth: Boolean,
         basicAuthUsername: String,
         basicAuthPassword: String,
+        useSocks5Proxy: Boolean,
+        proxyHost: String,
+        proxyPort: String,
+        proxyUsername: String,
+        proxyPassword: String,
         action: FormAction,
     ) {
         val serverNameValid = textValidator.isValid(serverName)
@@ -185,6 +192,11 @@ constructor(
         val connectionTypeValid = textValidator.isValid(connectionType)
         val basicAuthUsernameValid = !useBasicAuth || textValidator.isValid(basicAuthUsername)
         val basicAuthPasswordValid = !useBasicAuth || textValidator.isValid(basicAuthPassword)
+        val proxyHostValid = !useSocks5Proxy || hostValidator.isValid(proxyHost.trim())
+        val proxyPortValue = proxyPort.trim().toIntOrNull()
+        val proxyPortValid = !useSocks5Proxy || proxyPortValue != null && proxyPortValue in 1..65535
+        val proxyCredentialsValid =
+            !useSocks5Proxy || proxyUsername.isEmpty() == proxyPassword.isEmpty()
 
         val hasError =
             listOf(
@@ -196,6 +208,9 @@ constructor(
                     connectionTypeValid,
                     basicAuthUsernameValid,
                     basicAuthPasswordValid,
+                    proxyHostValid,
+                    proxyPortValid,
+                    proxyCredentialsValid,
                 )
                 .any { !it }
 
@@ -216,6 +231,9 @@ constructor(
                     showConnectionTypeError = !connectionTypeValid,
                     showBasicAuthUsernameError = !basicAuthUsernameValid,
                     showBasicAuthPasswordError = !basicAuthPasswordValid,
+                    showProxyHostError = useSocks5Proxy && !proxyHostValid,
+                    showProxyPortError = useSocks5Proxy && !proxyPortValid,
+                    showProxyCredentialsError = useSocks5Proxy && !proxyCredentialsValid,
                 )
             }
         } else {
@@ -234,10 +252,24 @@ constructor(
         apiKey: String?,
         basicAuthUsername: String?,
         basicAuthPassword: String?,
+        useSocks5Proxy: Boolean,
+        proxyHost: String,
+        proxyPort: String,
+        proxyUsername: String,
+        proxyPassword: String,
         approvedCertificate: ConfigCertificateReview? = null,
         clearPinnedCertificate: Boolean = false,
     ): Result<Unit, Throwable> = runSuspendCatching {
         withContext(Dispatchers.IO) {
+            val socks5Proxy =
+                if (useSocks5Proxy) {
+                    Socks5Proxy(
+                        host = proxyHost.trim(),
+                        port = requireNotNull(proxyPort.trim().toIntOrNull()),
+                        username = proxyUsername.takeIf(String::isNotEmpty),
+                        password = proxyPassword.takeIf(String::isNotEmpty),
+                    )
+                } else null
             val editing = serverId >= 0
             val wasEmpty = configDao.maxConfigId() == -1
             val newId = if (editing) serverId else configDao.maxConfigId() + 1
@@ -287,6 +319,10 @@ constructor(
                             clearPinnedCertificate -> null
                             else -> existingPin
                         },
+                    proxyHost = socks5Proxy?.host,
+                    proxyPort = socks5Proxy?.port,
+                    proxyUsername = socks5Proxy?.username,
+                    proxyPassword = socks5Proxy?.password?.let(CryptoManager::encrypt),
                 )
             configDao.addConfig(config)
             // First server ever added becomes the active one.
@@ -297,12 +333,13 @@ constructor(
     /** Fetches the certificate a server presents, for the user to review before trusting it. */
     internal suspend fun probeCertificate(
         endpoint: ConfigCertificateEndpoint,
+        socks5Proxy: Socks5Proxy? = null,
     ): Result<ConfigCertificateReview, Throwable> =
-        CertificateProbe.fetchPresentedCertificate(endpoint.host, endpoint.port).map {
+        CertificateProbe.fetchPresentedCertificate(endpoint.host, endpoint.port, socks5Proxy).map {
             ConfigCertificateReview(endpoint, it)
         }
 
-    suspend fun testConfig(
+    internal suspend fun testConfig(
         baseUrl: String,
         username: String,
         password: String,
@@ -310,6 +347,7 @@ constructor(
         basicAuthUsername: String?,
         basicAuthPassword: String?,
         pinnedCertificateDer: ByteArray? = null,
+        socks5Proxy: Socks5Proxy? = null,
     ): Result<String, Throwable> {
         return runSuspendCatching {
             val basicAuth =
@@ -322,11 +360,14 @@ constructor(
                     username,
                     password,
                     apiKey = apiKey,
-                    httpClient = ClientManager.httpClient(basicAuth, pinnedCertificateDer),
+                    httpClient =
+                        ClientManager.httpClient(basicAuth, pinnedCertificateDer, socks5Proxy),
                     dispatcher = Dispatchers.Default,
                 )
             try {
-                client.getVersion()
+                Socks5ProxyAuthenticator.withTemporaryProxy(socks5Proxy) {
+                    client.getVersion()
+                }
             } finally {
                 client.close()
             }

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import qbittorrent.QBittorrentClient
@@ -48,7 +49,25 @@ constructor(
         coroutineScope.launch { observeActiveServer() }
     }
 
-    private fun settings() = clientSettings(configDao.getConfigs(), prefsStore.data)
+    private fun settings() =
+        clientSettings(
+            configDao.getConfigs().onEach { configs ->
+                Socks5ProxyAuthenticator.replaceCredentials(configuredProxies(configs))
+            },
+            prefsStore.data,
+        )
+
+    private fun configuredProxies(configs: List<ServerConfig>): List<Socks5Proxy> =
+        configs.mapNotNull { config ->
+            val host = config.proxyHost?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val port = config.proxyPort?.takeIf { it in 1..65535 } ?: return@mapNotNull null
+            val username =
+                config.proxyUsername?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            val password =
+                CryptoManager.decrypt(config.proxyPassword)?.takeIf(String::isNotEmpty)
+                    ?: return@mapNotNull null
+            Socks5Proxy(host, port, username, password)
+        }
 
     private suspend fun observeActiveServer() {
         withContext(Dispatchers.IO) {
@@ -97,6 +116,9 @@ constructor(
 
     override suspend fun createClientForServer(id: Int): QBittorrentClient? =
         withContext(Dispatchers.IO) {
+            Socks5ProxyAuthenticator.replaceCredentials(
+                configuredProxies(configDao.getConfigs().first()),
+            )
             val config = configDao.getConfigById(id) ?: return@withContext null
             createClient(config, prefsStore.data.first().syncIntervalMs)
         }
@@ -114,13 +136,23 @@ constructor(
             } else null
         val pinnedCertificateDer =
             config.pinnedCertificate?.let { Base64.decode(it, Base64.NO_WRAP) }
+        val socks5Proxy =
+            if (config.proxyHost.isNullOrBlank() && config.proxyPort == null) null
+            else
+                Socks5Proxy(
+                    host = requireNotNull(config.proxyHost?.takeIf(String::isNotBlank)),
+                    port = requireNotNull(config.proxyPort),
+                    username = config.proxyUsername?.takeIf(String::isNotEmpty),
+                    password =
+                        CryptoManager.decrypt(config.proxyPassword)?.takeIf(String::isNotEmpty),
+                )
         return QBittorrentClient(
             "${config.connectionType.toString().lowercase()}://${config.baseUrl}$port$path",
             config.username,
             CryptoManager.decrypt(config.password) ?: config.password,
             apiKey = CryptoManager.decrypt(config.apiKey),
             syncInterval = interval.milliseconds,
-            httpClient = ClientManager.httpClient(basicAuth, pinnedCertificateDer),
+            httpClient = ClientManager.httpClient(basicAuth, pinnedCertificateDer, socks5Proxy),
             dispatcher = Dispatchers.Default,
         )
     }

@@ -311,6 +311,7 @@ constructor(
             password = CryptoManager.decrypt(password) ?: password,
             basicAuthPassword = CryptoManager.decrypt(basicAuthPassword),
             apiKey = CryptoManager.decrypt(apiKey),
+            proxyPassword = CryptoManager.decrypt(proxyPassword),
         )
 
     /**
@@ -324,6 +325,7 @@ constructor(
             basicAuthPassword =
                 CryptoManager.decrypt(basicAuthPassword)?.let(CryptoManager::encrypt),
             apiKey = CryptoManager.decrypt(apiKey)?.let(CryptoManager::encrypt),
+            proxyPassword = CryptoManager.decrypt(proxyPassword)?.let(CryptoManager::encrypt),
         )
 
     /** Identity keys ([identityKey]) of the servers currently saved, for duplicate detection. */

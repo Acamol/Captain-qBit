@@ -10,7 +10,7 @@ import dev.yashgarg.qbit.data.models.ServerConfig
 
 @Database(
     entities = [ServerConfig::class],
-    version = 8,
+    version = 9,
     autoMigrations = [AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
@@ -82,6 +82,17 @@ val MIGRATION_7_8 =
     object : Migration(7, 8) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("ALTER TABLE configs ADD COLUMN apiKey TEXT DEFAULT NULL")
+        }
+    }
+
+// Adds optional SOCKS5 proxy settings to each server.
+val MIGRATION_8_9 =
+    object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE configs ADD COLUMN proxyHost TEXT")
+            db.execSQL("ALTER TABLE configs ADD COLUMN proxyPort INTEGER")
+            db.execSQL("ALTER TABLE configs ADD COLUMN proxyUsername TEXT")
+            db.execSQL("ALTER TABLE configs ADD COLUMN proxyPassword TEXT")
         }
     }
 

@@ -43,12 +43,16 @@ interface ClientManager {
     companion object {
         const val tag = "ClientManager"
 
-        fun httpClient(
+        internal fun httpClient(
             basicAuthCredentials: Pair<String, String>? = null,
             pinnedCertificateDer: ByteArray? = null,
+            socks5Proxy: Socks5Proxy? = null,
         ): HttpClient {
+            if (socks5Proxy?.authenticated == true) {
+                Socks5ProxyAuthenticator.installIfNeeded()
+            }
             return HttpClient(OkHttp) {
-                engine { preconfigured = buildOkHttpClient(pinnedCertificateDer) }
+                engine { preconfigured = buildOkHttpClient(pinnedCertificateDer, socks5Proxy) }
                 install(HttpTimeout) {
                     connectTimeoutMillis = 3000
                     // Without a socket timeout, a request reusing a keep-alive connection that died
@@ -94,7 +98,10 @@ interface ClientManager {
          * and it simultaneously prevents a pinned certificate that happens to carry CA:TRUE
          * (openssl's default for `req -x509`) from vouching for any *other* certificate.
          */
-        private fun buildOkHttpClient(pinnedCertificateDer: ByteArray?): OkHttpClient {
+        private fun buildOkHttpClient(
+            pinnedCertificateDer: ByteArray?,
+            socks5Proxy: Socks5Proxy?,
+        ): OkHttpClient {
             val pinnedCertificate = pinnedCertificateDer?.let(::parseCertificate)
             val handshakeCertificates =
                 HandshakeCertificates.Builder()
@@ -102,6 +109,7 @@ interface ClientManager {
                     .apply { pinnedCertificate?.let { addTrustedCertificate(it) } }
                     .build()
             return OkHttpClient.Builder()
+                .apply { socks5Proxy?.let { proxy(it.asProxy()) } }
                 .sslSocketFactory(
                     handshakeCertificates.sslSocketFactory(),
                     handshakeCertificates.trustManager,

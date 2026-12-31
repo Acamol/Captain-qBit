@@ -29,6 +29,10 @@ data class ServerConfig(
     // server only (see ClientManager.buildOkHttpClient). Not a hash: HandshakeCertificates needs
     // an actual certificate object to add as a trust anchor.
     val pinnedCertificate: String? = null,
+    val proxyHost: String? = null,
+    val proxyPort: Int? = null,
+    val proxyUsername: String? = null,
+    val proxyPassword: String? = null,
 )
 
 /**

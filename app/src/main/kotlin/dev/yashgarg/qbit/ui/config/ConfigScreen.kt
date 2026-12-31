@@ -63,6 +63,7 @@ import com.github.michaelbull.result.onErr
 import com.github.michaelbull.result.onOk
 import dev.yashgarg.qbit.common.R as CommonR
 import dev.yashgarg.qbit.data.manager.CryptoManager
+import dev.yashgarg.qbit.data.manager.Socks5Proxy
 import dev.yashgarg.qbit.ui.compose.AlertDialog
 import dev.yashgarg.qbit.ui.compose.FormSection
 import dev.yashgarg.qbit.ui.compose.FormSwitch
@@ -109,9 +110,15 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
     var useBasicAuth by remember { mutableStateOf(false) }
     var basicAuthUser by remember { mutableStateOf("") }
     val basicAuthPassState = remember { TextFieldState() }
+    val proxyPasswordState = remember { TextFieldState() }
+    var useSocks5Proxy by remember { mutableStateOf(false) }
+    var proxyHost by remember { mutableStateOf("") }
+    var proxyPort by remember { mutableStateOf("") }
+    var proxyUsername by remember { mutableStateOf("") }
     var typeExpanded by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
     var basicPassVisible by remember { mutableStateOf(false) }
+    var proxyPasswordVisible by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     var prefilled by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -125,6 +132,18 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
     fun apiKey() = apiKeyState.text.toString()
 
     fun basicAuthPass() = basicAuthPassState.text.toString()
+
+    fun proxyPassword() = proxyPasswordState.text.toString()
+
+    fun socks5Proxy(): Socks5Proxy? =
+        if (useSocks5Proxy) {
+            Socks5Proxy(
+                host = proxyHost.trim(),
+                port = proxyPort.trim().toInt(),
+                username = proxyUsername.takeIf(String::isNotEmpty),
+                password = proxyPassword().takeIf(String::isNotEmpty),
+            )
+        } else null
 
     LaunchedEffect(passwordState, viewModel) {
         snapshotFlow { passwordState.text.toString() }.drop(1).collect(viewModel::validatePassword)
@@ -161,6 +180,13 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
         username = config.username
         passwordState.setTextAndPlaceCursorAtEnd(CryptoManager.decrypt(config.password).orEmpty())
         apiKeyState.setTextAndPlaceCursorAtEnd(CryptoManager.decrypt(config.apiKey).orEmpty())
+        useSocks5Proxy = config.proxyHost != null || config.proxyPort != null
+        proxyHost = config.proxyHost.orEmpty()
+        proxyPort = config.proxyPort?.toString().orEmpty()
+        proxyUsername = config.proxyUsername.orEmpty()
+        proxyPasswordState.setTextAndPlaceCursorAtEnd(
+            CryptoManager.decrypt(config.proxyPassword).orEmpty(),
+        )
         connectionType = config.connectionType.name
         if (!config.basicAuthUsername.isNullOrEmpty()) {
             useBasicAuth = true
@@ -193,6 +219,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                             basicUser,
                             basicPass,
                             approvedCertificate?.approvedDerFor(endpoint),
+                            socks5Proxy(),
                         )
                         .onOk { version ->
                             Toast.makeText(
@@ -205,7 +232,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                         .onErr { error ->
                             if (endpoint != null && error.isUntrustedCertificateError()) {
                                 viewModel
-                                    .probeCertificate(endpoint)
+                                    .probeCertificate(endpoint, socks5Proxy())
                                     .onOk { review -> pendingCertReview = review }
                                     .onErr {
                                         snackbarHostState.showSnackbar(
@@ -234,6 +261,11 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                             key,
                             basicUser,
                             basicPass,
+                            useSocks5Proxy,
+                            proxyHost,
+                            proxyPort,
+                            proxyUsername,
+                            proxyPassword(),
                             approvedCertificate,
                             pinCleared,
                         )
@@ -261,6 +293,11 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
             useBasicAuth,
             basicAuthUser,
             basicAuthPass(),
+            useSocks5Proxy,
+            proxyHost,
+            proxyPort,
+            proxyUsername,
+            proxyPassword(),
             action,
         )
     }
@@ -410,6 +447,54 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                     prefix = "/",
                     enabled = !checking,
                 )
+                FormSwitch(
+                    label = stringResource(CommonR.string.use_socks5_proxy),
+                    subtitle = stringResource(CommonR.string.socks5_proxy_hint),
+                    checked = useSocks5Proxy,
+                    onCheckedChange = { useSocks5Proxy = it },
+                    enabled = !checking,
+                )
+                if (useSocks5Proxy) {
+                    Field(
+                        value = proxyHost,
+                        onChange = { proxyHost = it },
+                        label = stringResource(CommonR.string.socks5_proxy_host),
+                        placeholder = "proxy.example.com",
+                        isError = state.showProxyHostError,
+                        errorText = stringResource(CommonR.string.invalid_proxy_host),
+                        enabled = !checking,
+                    )
+                    Field(
+                        value = proxyPort,
+                        onChange = { proxyPort = it },
+                        label = stringResource(CommonR.string.socks5_proxy_port),
+                        placeholder = "1080",
+                        isError = state.showProxyPortError,
+                        errorText = stringResource(CommonR.string.invalid_proxy_port),
+                        keyboardType = KeyboardType.Number,
+                        enabled = !checking,
+                    )
+                    Field(
+                        value = proxyUsername,
+                        onChange = { proxyUsername = it },
+                        label = stringResource(CommonR.string.socks5_proxy_username),
+                        enabled = !checking,
+                    )
+                    PasswordField(
+                        state = proxyPasswordState,
+                        label = stringResource(CommonR.string.socks5_proxy_password),
+                        visible = proxyPasswordVisible,
+                        onToggleVisible = { proxyPasswordVisible = !proxyPasswordVisible },
+                        enabled = !checking,
+                    )
+                    if (state.showProxyCredentialsError) {
+                        Text(
+                            stringResource(CommonR.string.socks5_proxy_credentials_pair),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
             }
             FormSection(
                 title = stringResource(CommonR.string.authentication_section_title),
@@ -602,6 +687,7 @@ fun ConfigScreen(appNavigator: AppNavigator, viewModel: ConfigViewModel = hiltVi
                                     basicUser,
                                     basicPass,
                                     der,
+                                    socks5Proxy(),
                                 )
                                 .onOk { version ->
                                     Toast.makeText(

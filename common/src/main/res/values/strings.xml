@@ -43,6 +43,15 @@
     <string name="use_basic_auth">Use HTTP basic auth</string>
     <string name="basic_auth_username">Basic auth username</string>
     <string name="basic_auth_password">Basic auth password</string>
+    <string name="use_socks5_proxy">Use SOCKS5 proxy</string>
+    <string name="socks5_proxy_hint">Route this server connection through a SOCKS5 proxy. Authentication is optional.</string>
+    <string name="socks5_proxy_host">Proxy host</string>
+    <string name="socks5_proxy_port">Proxy port</string>
+    <string name="socks5_proxy_username">Proxy username (optional)</string>
+    <string name="socks5_proxy_password">Proxy password (optional)</string>
+    <string name="invalid_proxy_host">Enter a valid proxy host</string>
+    <string name="invalid_proxy_port">Enter a port from 1 to 65535</string>
+    <string name="socks5_proxy_credentials_pair">Enter both proxy username and password, or leave both blank.</string>
 
     <string name="paused">Paused</string>
     <string name="stopped">Stopped</string>

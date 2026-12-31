@@ -19,4 +19,7 @@ data class ConfigState(
     val isBasicAuthPasswordValid: Boolean = false,
     val showBasicAuthUsernameError: Boolean = false,
     val showBasicAuthPasswordError: Boolean = false,
+    val showProxyHostError: Boolean = false,
+    val showProxyPortError: Boolean = false,
+    val showProxyCredentialsError: Boolean = false,
 )

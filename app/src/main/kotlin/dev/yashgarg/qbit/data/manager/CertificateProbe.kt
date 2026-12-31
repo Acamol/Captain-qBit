@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.coroutines.runSuspendCatching
 import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.Socket
 import java.security.cert.X509Certificate
 import javax.net.ssl.SNIHostName
@@ -31,9 +32,10 @@ object CertificateProbe {
     // TrustManager below is scoped to one throwaway diagnostic socket that sends zero bytes and
     // is never handed to ClientManager.httpClient's real traffic client - see the class doc.
     @SuppressLint("CustomX509TrustManager")
-    suspend fun fetchPresentedCertificate(
+    internal suspend fun fetchPresentedCertificate(
         host: String,
         port: Int,
+        socks5Proxy: Socks5Proxy? = null,
     ): Result<X509Certificate, Throwable> = runSuspendCatching {
         withContext(Dispatchers.IO) {
             var chain: Array<out X509Certificate>? = null
@@ -57,11 +59,16 @@ object CertificateProbe {
                 SSLContext.getInstance("TLS").apply {
                     init(null, arrayOf(captureTrustManager), null)
                 }
+            val targetAddress =
+                if (socks5Proxy != null) InetSocketAddress.createUnresolved(host, port)
+                else InetSocketAddress(host, port)
             // Connect on a plain socket first: SSLSocketFactory.createSocket(host, port) connects
             // during construction, leaving no chance to bound it, so an unreachable or filtered
             // address would block for the OS-level SYN timeout (minutes) instead of seconds.
-            Socket().use { raw ->
-                raw.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            Socket(socks5Proxy?.asProxy() ?: Proxy.NO_PROXY).use { raw ->
+                Socks5ProxyAuthenticator.withTemporaryProxy(socks5Proxy) {
+                    raw.connect(targetAddress, CONNECT_TIMEOUT_MS)
+                }
                 (sslContext.socketFactory.createSocket(raw, host, port, true) as SSLSocket).use {
                     socket ->
                     socket.soTimeout = HANDSHAKE_TIMEOUT_MS
